@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* ==========================================================================================
+   TODO (Gui): LINK DO CHECKOUT DA HOTMART. É o ÚNICO lugar da página onde ele está.
+   Troque PENDENTE-CADASTRO pelo código do produto PORTUGUÊS «A Bíblia em mapas» que o Cowork devolver,
+   mantenha ?checkoutMode=10 (o checkout personalizado, o único que mostra o order bump) e ponha o mesmo
+   link no checkoutUrl do site/server/config.ts. Nunca o código do produto italiano.
+   O script no fim da página põe este link nos 2 botões com data-checkout (preço e final) e
+   leva junto os parâmetros da visita (utm_*, fbclid…). Enquanto estiver PENDENTE-CADASTRO, os botões
+   só rolam até o preço, para ninguém cair numa página de erro da Hotmart.
+   ========================================================================================== */
+const CHECKOUT_URL = 'https://pay.hotmart.com/C108270241Y?off=khfd231k&checkoutMode=10';
+</script>
+<title>A Bíblia em mapas · Os 73 livros, uma página por livro</title>
+<meta name="description" content="Cada livro da Bíblia numa página, do Génesis ao Apocalipse: de que fala, quem encontras e por onde começar.">
+<meta name="theme-color" content="#FBF8F1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Bíblia em mapas">
+<meta property="og:title" content="A Bíblia em mapas">
+<meta property="og:description" content="Os 73 livros da Bíblia, uma página por livro. Abre-se no telemóvel ou imprime-se em A4.">
+<!-- Sem domínio próprio (decisão do Gui, 29/10): a página fica em biblia-em-mapas-d87.pages.dev, o mesmo siteUrl do site/server/config.ts.
+     O og:image precisa do endereço completo. Nunca o bibbia-in-mappe.com: lá está a página italiana (e a og:image em italiano). -->
+<link rel="canonical" href="https://bibliaemmapas.pages.dev/">
+<meta property="og:url" content="https://bibliaemmapas.pages.dev/">
+<meta property="og:image" content="https://bibliaemmapas.pages.dev/img/og-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Três páginas reais da Bíblia em mapas: Génesis, Salmos e Marcos">
+<meta property="og:locale" content="pt_PT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/bm-serif-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bm-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="img/hero-mappe-1024.webp" type="image/webp" fetchpriority="high">
+<!-- Utmify ligada em 24/10 (os 2 scripts que o Gui mandou, decodificados: o pixel 6adc2d864442661b2ac82b36 e o de UTMs só com
+     data-utmify-prevent-subids). Nunca data-utmify-prevent-xcod-sck: a venda chega na Utmify sem campanha. Regras em PAGINA-DE-VENDAS.md, seção 12.
+     ESCOLHA DO GUI (30/10): este pixel veio da página italiana. Se a oferta de Portugal tiver um pixel próprio na Utmify, troque o id aqui. -->
+<script>window.pixelId = "6adc2d864442661b2ac82b36";</script>
+<script async defer src="https://cdn.utmify.com.br/scripts/pixel/pixel.js"></script>
+<script async defer src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-subids></script>
+<style>
+@font-face{font-family:'BM Sans';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/bm-sans-400.woff2') format('woff2')}
+@font-face{font-family:'BM Sans';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/bm-sans-700.woff2') format('woff2')}
+@font-face{font-family:'BM Serif';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/bm-serif-600.woff2') format('woff2')}
+:root{
+  --ink:#26222B;--ink2:#4A4552;--muted:#6B6573;--line:#DCD6CC;--ivory:#FBF8F1;--paper:#F4EEE2;--paper2:#EDE5D6;
+  --gold:#A88A45;--goldtext:#85692B;--ruby:#A42A41;--ruby-dk:#8A2236;--night:#2E4A6B;--green:#2A6B4A;
+  --c-pent:#9C4A2B;--c-stor:#7D5F1E;--c-sap:#556B2B;--c-prof:#713F7F;--c-vang:#A42A41;--c-atti:#1C666C;--c-paolo:#2F5A93;--c-catt:#2A6B4A;--c-apoc:#43418A;
+  --sans:'BM Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --serif:'BM Serif',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+h1,h2{font-family:var(--serif);font-weight:600;color:var(--ink);letter-spacing:-.005em}
+h1{font-size:30px;line-height:1.14;margin:0 0 12px}
+h2{font-size:27px;line-height:1.2;margin:0 0 14px}
+h3{font-size:19px;line-height:1.3;margin:30px 0 12px;font-weight:700}
+h4{font-size:17px;line-height:1.3;margin:0 0 4px;font-weight:700}
+p{margin:0 0 14px}
+b,strong{font-weight:700}
+a{color:var(--ruby)}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+.wide{max-width:1120px;margin:0 auto;padding:0 20px}
+.sec{padding:48px 0}
+.sec.tint{background:var(--paper)}
+.k{font-size:14px;line-height:1.3;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--goldtext);margin:0 0 10px}
+.lead{font-size:18px;color:var(--ink2)}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:15px 20px;border-radius:12px;background:var(--ruby);color:#fff;text-decoration:none;font-weight:700;font-size:18px;line-height:1.2;letter-spacing:.04em;text-align:center;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 8px 20px rgba(164,42,65,.28);transition:background .15s,transform .15s}
+.cta:hover{background:var(--ruby-dk)}
+.cta:active{transform:translateY(1px)}
+.cta:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #E0B44A;outline-offset:3px}
+.cta-wrap{margin:30px auto 0;max-width:440px}
+
+/* 0a · ?scaduta=<s> ou ?expirou=<s> (recuperacao/FRONT.md): uma linha calma, só para quem chega de um e-mail da oferta a metade do preço depois do prazo */
+.scaduta{margin:0;padding:10px 16px;background:#FBF0D9;border-bottom:1px solid #E6D8B9;color:var(--ink2);font-size:15px;line-height:1.4;text-align:center}
+.scaduta[hidden]{display:none}
+@media (max-width:359px){.scaduta{padding:8px 12px;font-size:14px}}
+/* 0 · faixa */
+.strip{background:var(--ink);color:#FBF8F1;font-size:14px;line-height:1.35;font-weight:700;letter-spacing:.01em;text-align:center;padding:9px 16px}
+.strip .short{display:none}
+
+/* 1 · hero */
+.hero{padding:12px 0 30px}
+.hero-in{display:grid;grid-template-areas:"text" "fig" "cta";gap:0}
+.hero-text{grid-area:text}
+.hero-fig{grid-area:fig;position:relative;margin:2px 0 14px}
+.hero .cta{grid-area:cta}
+.seal{display:inline-block;margin:0 0 8px;padding:4px 12px;border:1.5px solid var(--gold);border-radius:999px;font-size:14px;line-height:1.3;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--goldtext);background:#fff}
+.sub{font-size:17.5px;line-height:1.5;color:var(--ink2);margin:0 0 14px}
+.hero-fig img{width:100%;aspect-ratio:1024/780;object-fit:cover;border-radius:12px;box-shadow:0 10px 30px rgba(60,40,20,.16)}
+.badge{position:absolute;bottom:4%;right:2.2%;width:72px;height:72px;border-radius:50%;background:var(--ruby);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.85)}
+.badge b{font-family:var(--serif);font-size:30px;line-height:1}
+.badge span{font-size:14px;font-weight:700;letter-spacing:.06em;margin-top:1px}
+
+/* 2 · vê por dentro */
+.dentro{padding-bottom:40px}
+.carosello{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:6px 20px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.pg{flex:0 0 78%;max-width:330px;margin:0;scroll-snap-align:start}
+.pg button{display:block;width:100%;padding:0;margin:0;border:1px solid #e6dfd2;border-radius:6px;background:#fff;cursor:zoom-in;box-shadow:0 2px 4px rgba(60,40,20,.06),0 10px 24px rgba(60,40,20,.12);overflow:hidden}
+.pg img{width:100%;aspect-ratio:900/1273;object-fit:contain;background:#fff}
+.pg figcaption{font-size:16px;line-height:1.35;font-weight:700;margin:12px 2px 0;color:var(--ink)}
+.pg .hint{display:block;margin-top:6px;font-weight:700;color:var(--ruby)}
+.car-nav{display:none}
+.lente{display:inline-flex;align-items:center;gap:6px}
+
+/* 2a · como funciona (v3, pedido 2 do copywriter do Igor): a página real do Génesis com 6 quadros numerados.
+   A posição de cada quadro (left/top/width/height em %) sai do motor dos PDFs: _fontes/dimostrazione.mjs. No celular, a
+   legenda fica embaixo, em 2 colunas, na ordem de leitura (1 e 2, 3 e 4, 5 e 6); de 900 px para cima, cada legenda vai para
+   o lado da página, na altura do seu número, com um traço até ele. revisao/v3.md R4: o 2 é a «Estrutura» (as partes, com a barra). */
+.demo{position:relative;margin:18px 0 0}
+.demo-fig{margin:0 auto;max-width:520px}
+.demo-apri{position:relative;display:block;width:100%;padding:0;margin:0;border:1px solid #e6dfd2;border-radius:6px;background:#fff;cursor:zoom-in;box-shadow:0 2px 4px rgba(60,40,20,.06),0 12px 28px rgba(60,40,20,.14)}
+.demo-apri img{width:100%;aspect-ratio:900/1273;border-radius:5px}
+.dm{position:absolute;border-radius:6px;box-shadow:0 0 0 2px var(--night)}
+.dm b,.demo-leg b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--night);color:#fff;font-size:16px;line-height:1;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dm b{position:absolute;top:-15px}
+.dm.s b{left:-15px}
+.dm.d b{right:-15px}
+.demo-zoom{position:absolute;left:50%;bottom:2.6%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;background:rgba(38,34,43,.86);color:#fff;font-size:15px;line-height:1.2;font-weight:700;white-space:nowrap}
+.demo-zoom svg{width:16px;height:16px;flex:none}
+.demo-leg{list-style:none;margin:18px auto 0;padding:0;max-width:520px;display:grid;grid-template-columns:1fr 1fr;gap:12px 12px}
+.demo-leg li{display:flex;align-items:center;gap:9px;font-size:16px;line-height:1.25;font-weight:700;color:var(--ink)}
+.demo-leg b{flex:none}
+/* o plano que começa no Génesis (v3, pedido 3): a linha real do dia 1, como na lista para marcar */
+.demo-piano{max-width:520px;margin:22px auto 0;padding:14px 16px;background:#fff;border:1px solid #e6d8b9;border-radius:14px}
+.demo-piano p{margin:0;font-size:16.5px;line-height:1.5;color:var(--ink2)}
+.giorno{margin:10px 0 0;padding:9px 12px;background:#FBF6EA;border-radius:10px;font-size:16px;line-height:1.45;color:var(--ink)}
+.demo-piano .giorno{color:var(--ink)}
+.giorno .cb{display:inline-block;width:17px;height:17px;margin:0 9px -3px 0;border:2px solid #85692B;border-radius:4px}
+.giorno b{color:#6E5622;margin-right:7px}
+.sfoglia{margin-top:38px}
+.sfoglia h3{margin:0 0 8px;font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2}
+@media (min-width:900px){
+  .demo-intro{text-align:center}
+  .demo-intro .lead{max-width:640px;margin-left:auto;margin-right:auto}
+  .demo{--fw:430px;--gap:30px;max-width:1040px;margin:26px auto 0}
+  .demo-fig{width:var(--fw);max-width:none}
+  .demo-leg{position:absolute;inset:0;margin:0;max-width:none;display:block;pointer-events:none}
+  .demo-leg li{position:absolute;top:var(--y);transform:translateY(-50%);width:calc(50% - var(--fw) / 2 - var(--gap));font-size:19px}
+  .demo-leg li b{display:none}
+  .demo-leg li.s{left:0;justify-content:flex-end;text-align:right;padding-right:12px}
+  .demo-leg li.d{right:0;padding-left:12px}
+  .demo-leg li::after{content:"";position:absolute;top:50%;height:2px;margin-top:-1px;width:calc(var(--gap) + var(--fw) * .0619 - 15px);background:var(--night)}
+  .demo-leg li.s::after{left:100%}
+  .demo-leg li.d::after{right:100%}
+  .demo-piano{max-width:640px;margin-top:30px}
+}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:#17141B;display:flex;flex-direction:column;color:#fff}
+.lb[hidden]{display:none}
+.lb-bar{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;padding-top:max(6px,env(safe-area-inset-top))}
+.lb button{flex:none;min-width:48px;height:48px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:700 16px/1 var(--sans);cursor:pointer}
+.lb .lb-close{padding:0 14px}
+.lb .lb-prev,.lb .lb-next{font-size:24px}
+.lb-cap{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lb-foot{display:flex;align-items:center;gap:8px;padding:6px 8px max(8px,env(safe-area-inset-bottom))}
+.lb-box{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:4px 8px;-webkit-overflow-scrolling:touch}
+.lb-box img{max-width:100%;max-height:100%;width:auto;height:auto;background:#fff;cursor:zoom-in}
+.lb.big .lb-box{display:block}
+.lb.big .lb-box img{width:900px;max-width:none;max-height:none;cursor:zoom-out;margin:0 auto}
+.lb-tip{flex:1;margin:0;font-size:15px;line-height:1.35;text-align:center;color:#e9e4da}
+html.lb-on,html.lb-on body{overflow:hidden}
+
+/* riquadro prima del pagamento (recuperacao/FRONT.md): nome e cognome, email e, secondo il modo di iscrizione
+   (site/server/config.ts signup, recuperacao/PLANO.md §10), la casella facoltativa delle offerte ('box') o l'avviso sotto
+   il pulsante ('all'); poi il checkout della Hotmart già compilato. Nel telefono sale dal basso, dal tablet in su sta al centro. */
+.pop{position:fixed;inset:0;z-index:60;background:rgba(23,20,27,.62);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+.pop[hidden]{display:none}
+.pop.pop-in{opacity:1}
+.pop-box{position:relative;width:100%;max-width:460px;max-height:calc(100% - 12px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--ivory);color:var(--ink);border-radius:20px 20px 0 0;border-top:5px solid var(--ruby);padding:20px 20px max(18px,env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(23,20,27,.28);transform:translateY(24px);transition:transform .25s}
+.pop-in .pop-box{transform:none}
+.pop-box:focus{outline:none}
+.pop-x{position:absolute;top:4px;right:4px;width:48px;height:48px;border:0;border-radius:50%;background:none;color:var(--ink2);font:700 21px/1 var(--sans);cursor:pointer}
+.pop-x:hover{background:var(--paper)}
+.pop-t{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;margin:0 44px 6px 0;color:var(--ink)}
+.pop-s{margin:0 0 16px;font-size:16.5px;line-height:1.45;color:var(--ink2)}
+.pop-f{margin:0 0 14px}
+.pop-f label{display:block;margin:0 0 6px;font-size:16px;line-height:1.3;font-weight:700;color:var(--ink)}
+.pop-f input{display:block;width:100%;height:52px;margin:0;padding:0 14px;border:1.5px solid #948A78;border-radius:12px;background:#fff;color:var(--ink);font:17px/1.2 var(--sans);-webkit-appearance:none;appearance:none}
+.pop-f input::placeholder{color:#6F6A78;opacity:1}
+.pop-f input:focus{outline:none;border-color:var(--night);box-shadow:0 0 0 3px rgba(46,74,107,.22)}
+.pop-f.bad input{border-color:var(--ruby);box-shadow:0 0 0 1px var(--ruby)}
+.pop-h{display:block;margin:6px 0 0;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.pop-e{display:none;margin:6px 0 0;font-size:15px;line-height:1.4;font-weight:700;color:var(--ruby-dk)}
+.pop-f.bad .pop-e{display:block}
+.pop-sug{display:block;margin:8px 0 0;padding:9px 12px;background:#FBF0D9;border-radius:10px;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.pop-sug[hidden]{display:none}
+.pop-sug button{display:inline;min-height:0;border:0;background:none;padding:0;margin:0;color:var(--ruby-dk);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;overflow-wrap:anywhere;text-align:left}
+.pop-ck{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;margin:2px 0 0;padding:12px 12px 12px 10px;border:1px solid #E2D7C2;border-radius:12px;background:#fff;font-size:15.5px;line-height:1.45;color:var(--ink2);cursor:pointer}
+.pop-ck input{width:22px;height:22px;margin:1px 0 0 1px;accent-color:var(--ruby);cursor:pointer}
+.pop-go{margin:16px 0 0;border:0;font-family:var(--sans);cursor:pointer}
+.pop-go:disabled{cursor:wait;background:var(--ruby-dk)}
+.pop-n{margin:10px 0 0;text-align:center;font-size:15px;line-height:1.4;color:var(--ink2)}
+.pop-p{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}
+.pop-p a{color:var(--ruby-dk);font-weight:700;text-underline-offset:2px}
+.pop-avv{font-size:14.5px;color:var(--ink2)}
+html.pop-on,html.pop-on body{overflow:hidden}
+@media (min-width:600px){
+  .pop{align-items:center;padding:16px}
+  .pop-box{border-radius:20px;padding:28px 28px 24px;max-height:calc(100% - 32px);transform:translateY(12px)}
+}
+@media (max-width:359px){
+  .pop-box{padding:16px 16px max(14px,env(safe-area-inset-bottom))}
+  .pop-t{font-size:23px}
+}
+/* telefone baixo (320×568, 360×640): tudo mais junto, para o botão aparecer sem rolar */
+@media (max-width:599px) and (max-height:700px){
+  .pop-box{max-height:calc(100% - 6px);padding-top:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .pop-t{font-size:22px;margin-bottom:2px}.pop-s{font-size:15.5px;line-height:1.4;margin-bottom:8px}
+  .pop-f{margin-bottom:8px}.pop-f label{font-size:15px;margin-bottom:4px}.pop-f input{height:46px}
+  .pop-h{margin-top:3px;font-size:14px}
+  .pop-ck{padding:8px 10px 8px 8px;font-size:15px;line-height:1.4}
+  .pop-go{min-height:50px;margin-top:10px}.pop-n{margin-top:6px;font-size:14.5px}.pop-p{margin-top:6px;font-size:13.5px;line-height:1.4}
+  .pop-avv{font-size:14px}
+}
+
+/* 3 · problema e benefícios */
+.quote{font-size:28px;line-height:1.22}
+.balloons{list-style:none;margin:20px 0 24px;padding:0;display:grid;gap:12px}
+.balloons li{position:relative;padding:12px 16px 12px 18px;background:#fff;border:1px solid #e6dfd2;border-left:4px solid var(--gold);border-radius:4px 14px 14px 4px;font-size:17px;line-height:1.45;color:var(--ink2)}
+.benefici{display:grid;gap:12px;margin:6px 0 10px}
+.ben{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start;background:#fff;border:1px solid #e6dfd2;border-radius:14px;padding:16px}
+.ben .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#F6EDEF;color:var(--ruby)}
+.ben .ic svg{width:26px;height:26px}
+.ben p{margin:0;font-size:16.5px;line-height:1.5;color:var(--ink2)}
+.virada{margin:26px 0 0;padding:18px 18px 18px 20px;border-left:4px solid var(--gold);background:#fff;border-radius:0 12px 12px 0;font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.35;color:var(--ink)}
+
+/* 4 e 5 · para quem é (v2: um bloco só no lugar de 3 blocos da v1: para quem é, quem orienta um grupo e como se usa; v2 final: depois do FAQ) */
+.usi{display:grid;gap:12px;margin:18px 0 0}
+.uso{background:#fff;border:1px solid #e6dfd2;border-radius:14px;padding:16px 18px}
+.uso h3{margin:0 0 4px;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2}
+.uso p{margin:0;color:var(--ink2)}
+.uso-pi{display:grid;gap:16px;margin-top:16px}
+.fig{margin:0}
+.fig img{width:100%;border-radius:12px;box-shadow:0 10px 26px rgba(60,40,20,.14)}
+.uso-pi .fig img{aspect-ratio:16/10;object-fit:cover;object-position:50% 50%}
+.regalo{margin:0;padding:14px 16px;background:#FBF6EA;border-radius:12px;color:var(--ink2);line-height:1.5}
+.regalo b{color:var(--ink)}
+.col{background:#fff;border:1px solid #e6dfd2;border-radius:14px;padding:18px 18px 8px}
+.col h3{margin:0 0 10px;font-size:19px}
+.nofa{margin-top:30px}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{position:relative;padding-left:34px;margin:0 0 12px;line-height:1.5}
+.lista li::before{content:"";position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:#E6F0E9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.4l2.7 2.7 6-6.2' fill='none' stroke='%232A6B4A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.lista.no li::before{background:#F3E7E9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7' fill='none' stroke='%23A42A41' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+
+/* 6 · eis tudo o que recebes (v2: as 4 partes com páginas reais, a contagem e o bónus) */
+.pacco{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:22px 12px}
+.pz{--c:var(--night)}.pz.p2{--c:var(--c-pent)}.pz.p3{--c:var(--c-sap)}.pz.p4{--c:var(--c-vang)}
+.pz figure{position:relative;margin:0 0 10px;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(60,40,20,.08),0 6px 16px rgba(60,40,20,.10)}
+.pz img{width:100%;aspect-ratio:720/640;object-fit:cover}
+.pz-n{position:absolute;right:5px;bottom:5px;width:56px;height:56px;border-radius:50%;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.pz-n b{font-family:var(--serif);font-size:23px;line-height:1}
+.pz-n span{font-size:13px;font-weight:700;line-height:1.1}
+.pz-k{margin:0 0 3px;font-size:14px;line-height:1.3;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.pz h3{margin:0 0 4px;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2}
+.pz-d{margin:0;font-size:16px;line-height:1.4;color:var(--ink2)}
+.somma{margin:24px auto 30px;padding:14px 16px;background:#fff;border-radius:12px;text-align:center;color:var(--ink2);line-height:1.45}
+.somma b{display:block;font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.15;color:var(--ink)}
+/* a estante dos 73 (v2 final, conversao-v2 V3): uma lombada por livro, na cor da seção e com a altura pelos capítulos; _fontes/scaffale.mjs */
+.scaffale{max-width:520px;margin:28px auto 0;display:grid;gap:10px}
+.scaffale + .somma{margin-top:14px}
+.sc-riga{display:flex;align-items:flex-end}
+.sc-riga i{flex:none;width:calc((100% - 44px) / 27);border-radius:2px 2px 0 0;border-bottom:3px solid #CDBF9F;box-shadow:inset -1px 0 0 rgba(255,255,255,.6)}
+.sc-riga b{margin-left:8px;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1}
+.sc-riga.p2 b{color:var(--c-pent)}.sc-riga.p3 b{color:var(--c-sap)}.sc-riga.p4 b{color:var(--c-vang)}
+.sc-riga .pe{background:var(--c-pent)}.sc-riga .st{background:var(--c-stor)}.sc-riga .sa{background:var(--c-sap)}.sc-riga .pr{background:var(--c-prof)}.sc-riga .va{background:var(--c-vang)}.sc-riga .at{background:var(--c-atti)}.sc-riga .pa{background:var(--c-paolo)}.sc-riga .ca{background:var(--c-catt)}.sc-riga .ap{background:var(--c-apoc)}
+.numeri{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.numeri li{background:#fff;border:1px solid #e6dfd2;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.4;color:var(--ink2)}
+.numeri b{display:block;font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.1;color:var(--ink)}
+.bonus2{margin-top:30px;background:#fff;border:1px solid #e6d8b9;border-radius:16px;overflow:hidden}
+.bonus2 figure{margin:0;background:#f6efe0}
+.bonus2 figure img{width:100%;aspect-ratio:900/520;object-fit:cover}
+.bonus2-in{padding:16px 18px 18px}
+.bonus2-in .k{margin:0 0 4px;color:#6E5622}
+.bonus2-in h3{margin:0 0 10px;font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15}
+/* v3 (pedido 3): os dois planos como motivo de compra para quem quer começar a ler, cada um com a sua linha real do dia 1 */
+.piano{margin:0 0 14px}
+.piano p{margin:0;line-height:1.5}
+.piano-nota{margin:0 0 14px;color:var(--ink2);line-height:1.5}
+.perche{margin:0;padding:14px 16px;background:#FBF6EA;border-radius:12px;color:var(--ink2);font-size:16.5px;line-height:1.55}
+
+/* 7 · preço (a âncora é #preco; #prezzo continua a funcionar para os links dos e-mails, site/functions/api/r.ts) */
+.prezzo{background:var(--night);color:#fff}
+.prezzo h2{color:#fff;text-align:center}
+#preco,#prezzo{scroll-margin-top:calc(100vh - 330px);scroll-margin-top:calc(100svh - 300px)}
+.card-prezzo{max-width:480px;margin:18px auto 0;background:#fff;color:var(--ink);border-radius:18px;padding:24px 20px 20px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;border-top:6px solid var(--ruby)}
+.card-img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 0;border-radius:10px;margin:0 0 16px}
+.pill{display:inline-block;margin:0 0 12px;padding:5px 12px;border-radius:999px;background:#F6EDEF;color:var(--ruby);font-size:14px;font-weight:700;letter-spacing:.12em}
+.nome{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.1;margin:0 0 6px}
+.linea{color:var(--ink2);margin:0 0 16px}
+.card-prezzo .lista{text-align:left;margin:0 0 18px}
+.ancora{margin:0 0 4px;font-weight:700;color:var(--goldtext);font-size:17px}
+.cifra{margin:0;font-weight:700;font-size:54px;line-height:1.05;letter-spacing:-.02em;color:var(--ink)}
+.iva{margin:4px 0 18px;color:var(--ink2);font-size:16px}
+/* v3 (pedido 4): a faixa de confiança, só com factos (sem «seguro», sem logos de terceiros). Inteira sob o botão do preço;
+   em linha, mais curta, sob o botão final */
+.fiducia{list-style:none;margin:16px 0 0;padding:14px 14px 13px;background:#FBF8F1;border:1px solid #ece3d2;border-radius:12px;text-align:left;display:grid;gap:9px}
+.fiducia li{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;font-size:15px;line-height:1.4;color:var(--ink2);overflow-wrap:anywhere}
+.fiducia svg{width:20px;height:20px;fill:none;stroke:var(--green);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fiducia.riga{max-width:640px;margin:18px auto 0;padding:0;background:none;border:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}
+.fiducia.riga li{display:inline-flex;align-items:center;gap:7px;text-align:left}
+.fiducia.riga svg{width:18px;height:18px}
+
+/* 9 · garantia (v3, pedido 4: mais sólida; um cartão de certificado com os termos em lista) */
+.gar-card{position:relative;background:#fff;border:2px solid #D8C596;border-radius:18px;padding:26px 20px 22px;box-shadow:0 12px 30px rgba(60,40,20,.10)}
+.gar-card::before{content:"";position:absolute;inset:7px;border:1px dashed #DCCBA2;border-radius:12px;pointer-events:none}
+.gar{position:relative;display:grid;grid-template-columns:88px 1fr;grid-template-areas:"seal title" "body body";gap:16px 16px;align-items:center}
+.gar svg{grid-area:seal;width:88px;height:88px}
+.gar h2{grid-area:title;margin:0}
+.gar-body{grid-area:body}
+.gar p{color:var(--ink2);margin:0 0 14px}
+.gar .lista{margin:0 0 6px}
+.gar .gar-nota{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+
+/* 10 · faq */
+.faq details{background:#fff;border:1px solid #e6dfd2;border-radius:12px;margin:0 0 10px}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:14px 16px;font-weight:700;font-size:17px;line-height:1.35}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:#F6EDEF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3.5v9M3.5 8h9' fill='none' stroke='%23A42A41' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 16px 16px;color:var(--ink2)}
+
+.cta-nota{margin:10px 0 0;text-align:center;font-size:16px;color:var(--ink2)}
+
+/* 11 · botão final */
+.finale{text-align:center}
+.finale p{color:var(--ink2)}
+
+/* 12 · rodapé */
+footer{background:var(--paper2);color:var(--ink2);padding:34px 0 40px;font-size:14px;line-height:1.65}
+footer p{margin:0 0 10px}
+footer nav{display:flex;flex-wrap:wrap;gap:0 18px;margin:8px 0 10px}
+footer nav a{display:inline-block;padding:11px 0;font-size:15px;font-weight:700;color:var(--ruby-dk);text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:519px){.strip .long{display:none}.strip .short{display:inline}}
+@media (max-width:359px){
+  h1{font-size:26px}.sub{font-size:16px;margin-bottom:10px}.hero{padding-top:10px}.seal{margin-bottom:6px}.hero-fig{margin:2px 0 12px}
+  .wrap,.wide{padding:0 16px}.carosello{padding-left:16px;padding-right:16px}
+  .badge{width:60px;height:60px}.badge b{font-size:24px}.badge span{font-size:13px}
+  .somma b{font-size:23px}
+}
+@media (min-width:600px){
+  .benefici{grid-template-columns:1fr 1fr}
+  .gar{grid-template-columns:170px 1fr;grid-template-areas:"seal title" "seal body";gap:10px 24px;align-items:start}
+  .gar svg{width:150px;height:150px;align-self:center}
+  .gar h2{align-self:end}
+  .gar-card{padding:30px 28px 26px}
+  .pg{flex-basis:300px}
+}
+@media (min-width:768px){
+  body{font-size:18px}
+  h1{font-size:40px}h2{font-size:32px}.quote{font-size:32px}
+  .sec{padding:64px 0}
+  .usi{grid-template-columns:repeat(3,1fr)}
+  .uso-pi{grid-template-columns:repeat(3,1fr);align-items:center;gap:12px}.uso-pi .fig{grid-column:span 2}
+  .bonus2{display:grid;grid-template-columns:44% 1fr;align-items:stretch}
+  .bonus2 figure img{height:100%;aspect-ratio:auto}
+  .bonus2-in{padding:22px 24px;align-self:center}
+  .pacco{grid-template-columns:repeat(4,1fr);gap:24px 16px}
+  .car-nav{display:flex;justify-content:flex-end;gap:10px;max-width:1120px;margin:0 auto;padding:0 20px 6px}
+  .car-nav button{width:48px;height:48px;border-radius:50%;border:1px solid #d9cfbd;background:#fff;color:var(--ink);font:700 22px/1 var(--sans);cursor:pointer}
+  .car-nav button:hover{background:var(--paper)}
+  .carosello{max-width:1120px;margin:0 auto}
+}
+@media (min-width:600px) and (max-width:979px){
+  .hero .cta{max-width:460px;justify-self:center}
+}
+@media (min-width:980px){
+  .hero{padding:44px 0 64px}
+  .hero-in{grid-template-columns:1fr 1.05fr;grid-template-areas:"text fig" "cta fig";column-gap:48px;align-items:center}
+  .hero-text{align-self:end}
+  .hero .cta{align-self:start;max-width:420px}
+  .hero-fig{margin:0}
+  h1{font-size:46px}
+  .sub{font-size:20px}
+  .benefici{grid-template-columns:1fr 1fr 1fr}
+  .wrap.wider{max-width:1020px}
+  .wider>p,.wider>h2,.wider>.balloons{max-width:760px}
+  .dentro .lead{max-width:760px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- 0a · Depois do prazo da oferta a metade do preço (recuperacao/PLANO.md §3): o /api/r manda o botão da oferta para
+     ?scaduta=<prazo em segundos> (o nome do parâmetro veio da Itália; ?expirou=<prazo> também funciona, para quando o
+     site/functions/api/r.ts passar a usar o nome em português), e esta linha diz que a proposta por e-mail terminou e quando,
+     na hora de Lisboa. Sem contador e sem «hoje». Só aparece para um prazo que já passou de verdade e depois de 30/10/2026
+     (um link feito à mão não faz a página mentir). O 9,95 € é o promo.base do site/server/config.ts. Roda logo aqui, antes de
+     a página aparecer. -->
+<p class="scaduta" id="scaduta" role="status" hidden></p>
+<script>
+(function () {
+  try {
+    var m = /[?&](?:scaduta|expirou)=(\d{9,11})(?:&|$)/.exec(location.search), el = document.getElementById('scaduta');
+    if (!m || !el) return;
+    var t = Number(m[1]) * 1000;
+    if (!(t >= Date.UTC(2026, 9, 30) && t <= Date.now())) return;
+    var quando = '';
+    try {
+      var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+      var p = new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t));
+      var g = function (k) { for (var i = 0; i < p.length; i++) if (p[i].type === k) return p[i].value; return ''; };
+      var gi = Number(g('day')), me = Number(g('month')), ora = Number(g('hour')) % 24, mi = g('minute'), an = Number(g('year'));
+      if (gi && me >= 1 && me <= 12 && /^\d{2}$/.test(mi) && g('weekday')) {
+        // como os e-mails (site/server/emails/dates.ts deadlineIT): «domingo, 25 de outubro, às 7:30», «à 1:15»
+        quando = g('weekday') + ', ' + gi + '\u00a0de\u00a0' + MESES[me - 1] + (an !== new Date().getFullYear() ? ' de ' + an : '') +
+          (ora === 1 ? ', à\u00a0' : ', às\u00a0') + (ora === 0 ? '00' : ora) + ':' + mi;
+      }
+    } catch (e) { quando = ''; }
+    el.textContent = quando
+      ? 'A proposta por e-mail a 9,95\u00a0€ era válida até ' + quando + ' (hora de Lisboa). Agora o preço é de 19,90\u00a0€.'
+      : 'A proposta por e-mail a 9,95\u00a0€ terminou. Agora o preço é de 19,90\u00a0€.';
+    el.hidden = false;
+  } catch (e) { /* a página fica como está */ }
+})();
+</script>
+
+<!-- 0 · Faixa do topo (parada, sem acompanhar a rolagem) -->
+<div class="strip"><span class="long">Os 73 livros da Bíblia católica · acesso imediato após o pagamento</span><span class="short">Os 73 livros da Bíblia católica · acesso imediato</span></div>
+
+<!-- 1 · Hero -->
+<header class="hero">
+  <div class="wide hero-in">
+    <div class="hero-text">
+      <p class="seal">A Bíblia em mapas</p>
+      <h1>Lê a Bíblia sem te perderes entre nomes, lugares e&nbsp;épocas</h1>
+      <p class="sub">73 mapas, um por livro, para voltares a abrir a Bíblia com gosto e dares espaço à Palavra no teu dia.</p>
+    </div>
+    <figure class="hero-fig">
+      <img src="img/hero-mappe-1024.webp" width="1024" height="820" fetchpriority="high" decoding="async" alt="Treze mapas reais sobre a mesa: doze, do Êxodo ao Apocalipse, dispostos em arco e, à frente, o Génesis, ao lado da Bíblia e de uma chávena de café">
+      <span class="badge" aria-hidden="true"><b>73</b><span>mapas</span></span>
+    </figure>
+    <a class="cta" href="index.html#preco">QUERO OS 73 MAPAS</a>
+  </div>
+</header>
+
+<main>
+
+<!-- 2 · Vê por dentro (v3): primeiro a demonstração, depois as 7 páginas reais.
+     Demonstração (pedido 2 do copywriter do Igor, 23/10): a página real do Génesis, a mesma imagem do cartão do Génesis no
+     carrossel (0 KB a mais), com os 6 quadros numerados em HTML e CSS e o que cada um dá em 2 a 5 palavras. A posição de cada
+     número sai do motor dos PDFs (medida de novo no PDF português em 30/10: os quadros 3 a 6 desceram): depois de cada render,
+     rode _fontes/gera-img.mjs e _fontes/dimostrazione.mjs --conferir. Tocar no mapa abre a página ampliada do Génesis, a mesma
+     do carrossel. Depois, a linha real do dia 1 de «A Bíblia num ano», que começa no Génesis (pedido 3; bonus-piano.json). -->
+<section class="sec tint dentro" aria-labelledby="t-demo">
+  <div class="wide">
+    <div class="demo-intro">
+      <p class="k">Como funciona</p>
+      <h2 id="t-demo">O Génesis: 50&nbsp;capítulos numa&nbsp;única&nbsp;página</h2>
+      <p class="lead">Eis o que vês no mapa de cada livro, antes mesmo de abrires a Bíblia.</p>
+    </div>
+    <div class="demo">
+      <figure class="demo-fig">
+        <button type="button" class="demo-apri" aria-label="Amplia o mapa do Génesis">
+          <img src="img/pagina-2-genesi-900.webp" width="900" height="1273" loading="lazy" decoding="async" alt="O mapa real do Génesis, com seis quadros numerados">
+          <span class="dm s" style="left:6.19%;top:5.45%;width:41.90%;height:12.23%"><b>1</b></span>
+          <span class="dm d" style="left:51.90%;top:5.45%;width:41.91%;height:11.75%"><b>2</b></span>
+          <span class="dm s" style="left:6.19%;top:48.34%;width:41.90%;height:19.24%"><b>3</b></span>
+          <span class="dm d" style="left:51.90%;top:48.34%;width:41.91%;height:20.68%"><b>4</b></span>
+          <span class="dm d" style="left:51.90%;top:69.83%;width:41.91%;height:9.36%"><b>5</b></span>
+          <span class="dm d" style="left:51.90%;top:79.99%;width:41.91%;height:7.92%"><b>6</b></span>
+          <span class="demo-zoom" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14M7 5v4M5 7h4"/></svg>Toca para ampliar</span>
+        </button>
+      </figure>
+      <ul class="demo-leg">
+        <li class="s" style="--y:5.45%"><b>1</b>De que fala</li>
+        <li class="d" style="--y:5.45%"><b>2</b>As suas partes, com&nbsp;os&nbsp;capítulos</li>
+        <li class="s" style="--y:48.34%"><b>3</b>Quem encontras</li>
+        <li class="d" style="--y:48.34%"><b>4</b>Os momentos-chave, por&nbsp;ordem</li>
+        <li class="d" style="--y:69.83%"><b>5</b>A ligação com Jesus</li>
+        <li class="d" style="--y:79.99%"><b>6</b>Quando o ouves na Missa</li>
+      </ul>
+    </div>
+    <div class="demo-piano">
+      <p>Queres começar a ler? Juntamente com os mapas recebes dois planos de leitura, que se abrem a partir do 7.º&nbsp;dia. «A&nbsp;Bíblia num ano» começa precisamente aqui:</p>
+      <p class="giorno"><span class="cb" aria-hidden="true"></span><b>Dia 1</b> Gen 1–2 · Mt 1 · Sal 1</p>
+    </div>
+  </div>
+  <div class="wide sfoglia">
+    <h3 id="t-dentro">Vê algumas páginas reais</h3>
+    <p class="lead">Toca numa página para a ampliar. Os mapas dos 73 livros são todos feitos assim.</p>
+  </div>
+  <div class="car-nav" aria-hidden="true"><button type="button" class="car-prev" tabindex="-1">‹</button><button type="button" class="car-next" tabindex="-1">›</button></div>
+  <!-- v3: o Génesis passou do 1º para o último cartão, porque a demonstração logo acima já o mostra inteiro; a galeria abre nos
+       Salmos. A dica «Desliza…» foi junto para o 1º cartão. O PER_ANNUNCIO e a página ampliada continuam iguais (?pagina=gen põe o Génesis em 1º). -->
+  <div class="carosello" id="carosello">
+    <figure class="pg" data-cap="Salmos · 150 orações em 5 livros">
+      <button type="button" aria-label="Amplia a página: Salmos"><img src="img/pagina-3-salmi-900.webp" width="900" height="1273" loading="lazy" decoding="async" alt="Página real: Salmos · 150 orações em 5 livros"></button>
+      <figcaption>Salmos · 150 orações em 5 livros<span class="hint">Desliza para ver as outras →</span></figcaption>
+    </figure>
+    <figure class="pg" data-cap="Marcos · o Evangelho do ano B">
+      <button type="button" aria-label="Amplia a página: Marcos"><img src="img/pagina-5-marco-900.webp" width="900" height="1273" loading="lazy" decoding="async" alt="Página real: Marcos · o Evangelho do ano B"></button>
+      <figcaption>Marcos · o Evangelho do ano B</figcaption>
+    </figure>
+    <figure class="pg" data-cap="Jonas · 4 capítulos, uma história completa">
+      <button type="button" aria-label="Amplia a página: Jonas"><img src="img/pagina-4-giona-900.webp" width="900" height="1273" loading="lazy" decoding="async" alt="Página real: Jonas · 4 capítulos, uma história completa"></button>
+      <figcaption>Jonas · 4 capítulos, uma história completa</figcaption>
+    </figure>
+    <figure class="pg" data-cap="Tobias · um dos 7 deuterocanónicos">
+      <button type="button" aria-label="Amplia a página: Tobias"><img src="img/pagina-6-tobia-900.webp" width="900" height="1273" loading="lazy" decoding="async" alt="Página real: Tobias · um dos 7 deuterocanónicos"></button>
+      <figcaption>Tobias · um dos 7 deuterocanónicos</figcaption>
+    </figure>
+    <figure class="pg" data-cap="Os 73 livros num só olhar">
+      <button type="button" aria-label="Amplia a página: Os 73 livros num só olhar"><img src="img/pagina-1-scaffale-900.webp" width="900" height="1273" loading="lazy" decoding="async" alt="Página real: Os 73 livros num só olhar"></button>
+      <figcaption>Os 73 livros num só olhar</figcaption>
+    </figure>
+    <figure class="pg" data-cap="A história da salvação em 14 etapas">
+      <button type="button" aria-label="Amplia a página: A história da salvação em 14 etapas"><img src="img/pagina-7-tappe-900.webp" width="900" height="1273" loading="lazy" decoding="async" alt="Página real: A história da salvação em 14 etapas"></button>
+      <figcaption>A história da salvação em 14 etapas</figcaption>
+    </figure>
+    <figure class="pg" data-cap="Génesis · 50 capítulos em 4 partes">
+      <button type="button" aria-label="Amplia a página: Génesis"><img src="img/pagina-2-genesi-900.webp" width="900" height="1273" loading="lazy" decoding="async" alt="Página real: Génesis · 50 capítulos em 4 partes"></button>
+      <figcaption>Génesis · 50 capítulos em 4 partes</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 3 · Problema e benefícios -->
+<section class="sec" aria-labelledby="t-problema">
+  <div class="wrap wider">
+    <h2 class="quote" id="t-problema">«Leio duas páginas e já não sei onde estou.»</h2>
+    <ul class="balloons">
+      <li>«Não sei por que livro começar.»</li>
+      <li>«Comecei pelo Génesis e, no Levítico, desisti.»</li>
+      <li>«Na Missa ouço as leituras, mas não sei de onde vêm.»</li>
+    </ul>
+    <p>Acontece a muita gente. E não é por a Bíblia ser coisa de padres ou de estudiosos: o Concílio Vaticano II pediu que todos os fiéis tivessem largo acesso à Sagrada Escritura (<i>Dei Verbum</i>, n.º&nbsp;22). A questão é que a Bíblia não é um livro só. É uma biblioteca de 73 livros, escritos em séculos diferentes: narrativas, leis, orações, profecias, cartas. E numa biblioteca orientamo-nos com um mapa.</p>
+    <p>O problema é lê-la aos bocados: um versículo aqui, outro ali, sem saber de que livro vem nem o que está à volta.</p>
+
+    <h3>Com o mapa ao lado</h3>
+    <div class="benefici">
+      <div class="ben"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.2c3.1-1.4 6.1-1.2 9 .9 2.9-2.1 5.9-2.3 9-.9v12.4c-3.1-1.4-6.1-1.2-9 .9-2.9-2.1-5.9-2.3-9-.9z"/><path d="M12 7.1v12.4"/></svg></span><div><h4>O livro inteiro, de um só olhar</h4><p>De que fala e como está dividido, com os capítulos de cada parte.</p></div></div>
+      <div class="ben"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.5c.6-3.4 3-5.4 5.8-5.4s5.2 2 5.8 5.4"/><circle cx="17.2" cy="9" r="2.5"/><path d="M15.6 14.3c2.7-.5 4.8 1.2 5.3 4.5"/></svg></span><div><h4>Quem é quem</h4><p>As personagens principais, cada uma com uma linha: quem é e o que faz.</p></div></div>
+      <div class="ben"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2.1"/></svg></span><div><h4>Onde e quando estamos</h4><p>Quem o escreveu, em que época e para quem. E, na primeira parte, as 14 etapas da história da salvação.</p></div></div>
+      <div class="ben"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-3.7-5 3.7z"/></svg></span><div><h4>Por onde começar a ler</h4><p>Os momentos-chave do livro e três versículos para procurares na tua Bíblia, resumidos em palavras simples.</p></div></div>
+      <div class="ben"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7.5 8h9"/></svg></span><div><h4>O fio que leva a Jesus</h4><p>Em cada mapa há a ligação com Jesus, mesmo nos livros do Antigo Testamento.</p></div></div>
+      <div class="ben"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v4.4M10.2 4.6h3.6"/><path d="M5 20.8V12l7-4.8 7 4.8v8.8"/><path d="M9.6 20.8v-4.2a2.4 2.4 0 0 1 4.8 0v4.2"/><path d="M3 20.8h18"/></svg></span><div><h4>Quando se lê na Missa</h4><p>O quadro «Na Missa» diz se e quando esse livro se ouve na liturgia.</p></div></div>
+    </div>
+
+    <h3>Não é mais uma explicação para ler: é o livro inteiro, para veres</h3>
+    <p>O contexto, as personagens e as passagens-chave de cada livro, reunidos numa página para teres ao lado da tua Bíblia.</p>
+    <p class="virada">Com o mapa ao lado, cada passagem volta ao seu lugar: dentro do seu livro. E cada livro, dentro da história da salvação.</p>
+    <div class="cta-wrap"><a class="cta" href="index.html#preco">QUERO OS 73 MAPAS</a><p class="cta-nota">19,90&nbsp;€ · IVA incluído · acesso imediato</p></div>
+  </div>
+</section>
+
+<!-- 6 · Eis tudo o que recebes (v2, 23/10): as 4 partes com páginas reais de cada uma, a contagem e o bónus, logo antes do preço.
+     v2 final (revisao/conversao-v2.md): vem logo depois dos benefícios (V1), com a estante dos 73 (V3: _fontes/scaffale.mjs; conferida
+     contra o conteudo/ português em 30/10, igual lombada por lombada) e o «Não é para ti se…» no fim, antes do preço.
+     Imagens: _fontes/gera-img.mjs, grupo «pacchetto», a partir dos PDFs de pdf/. Números contados em conteudo/ (CONTAGEM.md, 30/10). -->
+<section class="sec tint" aria-labelledby="t-ricevi">
+  <div class="wrap wider">
+    <h2 id="t-ricevi">Eis tudo o que recebes</h2>
+    <p class="lead">Quatro partes e um bónus: na primeira vês como a Bíblia está organizada; nas outras três estão os 73 mapas.</p>
+    <ul class="pacco">
+      <li class="pz p1">
+        <figure><img src="img/pacchetto-parte-1-720.webp" width="720" height="640" loading="lazy" decoding="async" alt="Páginas reais da primeira parte: os 73 livros num só olhar, as etapas da história da salvação, os géneros literários, a tabela dos livros e o glossário"></figure>
+        <p class="pz-k">Parte&nbsp;1</p>
+        <h3>A Bíblia de um só olhar</h3>
+        <p class="pz-d">A tabela dos 73 livros e as 14 etapas da história da salvação</p>
+      </li>
+      <li class="pz p2">
+        <figure><img src="img/pacchetto-parte-2-720.webp" width="720" height="640" loading="lazy" decoding="async" alt="Páginas reais da segunda parte: os mapas do Êxodo, de Rute, do Génesis, do Primeiro livro de Samuel e de Tobias"><span class="pz-n" aria-hidden="true"><b>21</b><span>mapas</span></span></figure>
+        <p class="pz-k">Parte&nbsp;2 · 21&nbsp;mapas</p>
+        <h3>O Pentateuco e os livros históricos</h3>
+        <p class="pz-d">Do Génesis aos Macabeus</p>
+      </li>
+      <li class="pz p3">
+        <figure><img src="img/pacchetto-parte-3-720.webp" width="720" height="640" loading="lazy" decoding="async" alt="Páginas reais da terceira parte: os mapas de Job, de Isaías, dos Salmos, de Jonas e do Coélet"><span class="pz-n" aria-hidden="true"><b>25</b><span>mapas</span></span></figure>
+        <p class="pz-k">Parte&nbsp;3 · 25&nbsp;mapas</p>
+        <h3>Os livros poéticos, sapienciais e proféticos</h3>
+        <p class="pz-d">De Job a Malaquias</p>
+      </li>
+      <li class="pz p4">
+        <figure><img src="img/pacchetto-parte-4-720.webp" width="720" height="640" loading="lazy" decoding="async" alt="Páginas reais da quarta parte: os mapas de Mateus, dos Atos dos Apóstolos, de Marcos, da Carta aos Romanos e do Apocalipse"><span class="pz-n" aria-hidden="true"><b>27</b><span>mapas</span></span></figure>
+        <p class="pz-k">Parte&nbsp;4 · 27&nbsp;mapas</p>
+        <h3>O Novo Testamento</h3>
+        <p class="pz-d">Evangelhos, Atos, cartas e Apocalipse</p>
+      </li>
+    </ul>
+    <div class="scaffale" aria-hidden="true">
+      <div class="sc-riga p2"><i class="pe" style="height:29px"></i><i class="pe" style="height:27px"></i><i class="pe" style="height:25px"></i><i class="pe" style="height:27px"></i><i class="pe" style="height:26px"></i><i class="st" style="height:24px"></i><i class="st" style="height:23px"></i><i class="st" style="height:17px"></i><i class="st" style="height:26px"></i><i class="st" style="height:24px"></i><i class="st" style="height:23px"></i><i class="st" style="height:24px"></i><i class="st" style="height:25px"></i><i class="st" style="height:27px"></i><i class="st" style="height:20px"></i><i class="st" style="height:21px"></i><i class="st" style="height:21px"></i><i class="st" style="height:22px"></i><i class="st" style="height:20px"></i><i class="st" style="height:22px"></i><i class="st" style="height:21px"></i><b>21</b></div>
+      <div class="sc-riga p3"><i class="sa" style="height:28px"></i><i class="sa" style="height:42px"></i><i class="sa" style="height:26px"></i><i class="sa" style="height:20px"></i><i class="sa" style="height:19px"></i><i class="sa" style="height:23px"></i><i class="sa" style="height:29px"></i><i class="pr" style="height:32px"></i><i class="pr" style="height:30px"></i><i class="pr" style="height:17px"></i><i class="pr" style="height:18px"></i><i class="pr" style="height:29px"></i><i class="pr" style="height:21px"></i><i class="pr" style="height:21px"></i><i class="pr" style="height:17px"></i><i class="pr" style="height:19px"></i><i class="pr" style="height:14px"></i><i class="pr" style="height:17px"></i><i class="pr" style="height:18px"></i><i class="pr" style="height:16px"></i><i class="pr" style="height:16px"></i><i class="pr" style="height:16px"></i><i class="pr" style="height:15px"></i><i class="pr" style="height:21px"></i><i class="pr" style="height:16px"></i><b>25</b></div>
+      <div class="sc-riga p4"><i class="va" style="height:25px"></i><i class="va" style="height:22px"></i><i class="va" style="height:24px"></i><i class="va" style="height:23px"></i><i class="at" style="height:25px"></i><i class="pa" style="height:22px"></i><i class="pa" style="height:22px"></i><i class="pa" style="height:21px"></i><i class="pa" style="height:18px"></i><i class="pa" style="height:18px"></i><i class="pa" style="height:17px"></i><i class="pa" style="height:17px"></i><i class="pa" style="height:17px"></i><i class="pa" style="height:16px"></i><i class="pa" style="height:18px"></i><i class="pa" style="height:17px"></i><i class="pa" style="height:16px"></i><i class="pa" style="height:14px"></i><i class="pa" style="height:21px"></i><i class="ca" style="height:17px"></i><i class="ca" style="height:17px"></i><i class="ca" style="height:16px"></i><i class="ca" style="height:17px"></i><i class="ca" style="height:14px"></i><i class="ca" style="height:14px"></i><i class="ca" style="height:14px"></i><i class="ap" style="height:23px"></i><b>27</b></div>
+    </div>
+    <p class="somma"><b>21 + 25 + 27 = 73&nbsp;mapas</b> um por cada livro da Bíblia</p>
+
+    <h3>Em todos os 73 mapas</h3>
+    <ul class="numeri">
+      <li><b>1.328</b> capítulos, em 290 secções, cada uma com o seu título</li>
+      <li><b>306</b> personagens, cada uma com uma linha</li>
+      <li><b>357</b> acontecimentos e passagens-chave, cada um com a sua referência</li>
+      <li><b>219</b> versículos-chave, resumidos em palavras simples</li>
+    </ul>
+
+    <div class="bonus2">
+      <figure><img src="img/pacchetto-bonus-900.webp" width="900" height="520" loading="lazy" decoding="async" alt="Três páginas reais do bónus: a apresentação de «A Bíblia num ano», a sua lista para marcar e o percurso essencial em 90 dias"></figure>
+      <!-- v3 (pedido 3 do copywriter do Igor): os planos como motivo de compra para quem quer começar a ler. A entrega não mudou:
+           continuam abrindo no 7º dia, como a Hotmart libera. Cada «Dia 1» é a linha real do plano (bonus-piano.json, conferido em 30/10). -->
+      <div class="bonus2-in">
+        <p class="k">Bónus do 7.º&nbsp;dia</p>
+        <h3>Para começar a ler: dois planos de leitura</h3>
+        <div class="piano">
+          <p><b>A Bíblia num ano:</b> os 73 livros em 365 dias, 3 ou 4 capítulos por dia entre Antigo Testamento, Novo Testamento e Salmos, com a lista para marcar.</p>
+          <p class="giorno"><span class="cb" aria-hidden="true"></span><b>Dia 1</b> Gen 1–2 · Mt 1 · Sal 1</p>
+        </div>
+        <div class="piano">
+          <p><b>O percurso essencial em 90 dias:</b> uma passagem por dia, da criação ao Apocalipse, cada uma com uma linha que te diz porque vale a pena lê-la.</p>
+          <p class="giorno"><span class="cb" aria-hidden="true"></span><b>Dia 1</b> Gen 1,1–2,4a · Tudo vem de Deus e é bom; o homem e a mulher são à sua imagem.</p>
+        </div>
+        <p class="piano-nota">Os dias estão numerados e sem datas: podes começar no Advento, em janeiro ou quando quiseres. E se saltares um dia, continuas de onde paraste.</p>
+        <p class="perche"><b>Porquê ao sétimo dia?</b> A primeira semana é para veres os mapas com calma e ganhares o hábito; depois o bónus abre-se sozinho, na mesma área reservada.</p>
+      </div>
+    </div>
+    <!-- «Não é para ti se…» (v2 final): continua antes do preço. Com «lugares» no título, ele e o FAQ 1 seguram a promessa
+         (dizem que não são mapas geográficos); é o bloco 4 do PAGINA-DE-VENDAS.md §4, e no [MC] do Igor também vem entre
+         «o que recebes» e o preço. -->
+    <div class="col nofa">
+      <h3>Não é para ti se…</h3>
+      <ul class="lista no">
+        <li>procuras o texto completo da Bíblia: aqui estão os mapas, e o texto lê-se na tua Bíblia;</li>
+        <li>procuras um comentário versículo a versículo ou um curso de teologia;</li>
+        <li>procuras mapas geográficos dos lugares bíblicos: os nossos mapas são o livro inteiro numa página, em quadros.</li>
+      </ul>
+    </div>
+    <div class="cta-wrap"><a class="cta" href="index.html#preco">QUERO OS 73 MAPAS</a></div>
+  </div>
+</section>
+
+<!-- 7 · Preço: o único cartão que leva ao checkout -->
+<section class="sec prezzo" aria-labelledby="t-prezzo">
+  <div class="wrap">
+    <h2 id="t-prezzo">Toda a Bíblia, um livro de cada vez</h2>
+    <div class="card-prezzo">
+      <img class="card-img" src="img/hero-mappe-1024.webp" width="1024" height="820" loading="lazy" decoding="async" alt="">
+      <p class="pill">ACESSO COMPLETO</p>
+      <p class="nome">A Bíblia em mapas</p>
+      <p class="linea">Os 73 livros da Bíblia, uma página por livro</p>
+      <ul class="lista">
+        <li>73 mapas, do Génesis ao Apocalipse</li>
+        <li>A Bíblia de um só olhar: o panorama antes dos livros</li>
+        <li>Bónus do 7.º&nbsp;dia: dois planos de leitura, para saberes todos os dias o que ler</li>
+        <li>Abre-se no telemóvel, no tablet ou no computador, e imprime-se em A4</li>
+      </ul>
+      <p class="ancora" id="preco"><span id="prezzo"></span>73 livros: menos de 30 cêntimos por livro</p>
+      <p class="cifra">19,90&nbsp;€</p>
+      <p class="iva">IVA incluído · pagamento único</p>
+      <a class="cta" data-checkout href="index.html#preco">QUERO OS 73 MAPAS</a>
+      <!-- v3 (pedido 4 do copywriter do Igor): a faixa de confiança, só com factos. O acesso e a garantia saíram da lista de cima e vieram para cá.
+           Sem «seguro» (Balaclava §8) e sem logos de terceiros: os métodos vão em texto.
+           Métodos (revisao/v3.md, R2): só cartão e PayPal, os 2 que aparecem também no navegador do Instagram e do Facebook, de onde vem
+           o tráfego dos anúncios (lá o checkout da Hotmart não mostra o Apple Pay e quase nunca o Google Pay). Onde houver, o checkout
+           mostra os outros sozinho (em Portugal pode aparecer também o MB WAY ou a referência Multibanco: só entram aqui depois de vistos
+           na compra de teste). A garantia vem em 1º: no celular pequeno, é a linha que aparece logo embaixo do botão.
+           Na compra de teste, confira se o PayPal aparece com Portugal selecionado, também abrindo o link de dentro do Instagram (CHECKLIST.md).
+           O supporto@bibbia-in-mappe.com é o mesmo da oferta italiana (decisão do Gui, 29/10): quem escreve em português recebe resposta em português. -->
+      <ul class="fiducia">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 19.5 6v5.6c0 4.6-3.1 8.2-7.5 9.8-4.4-1.6-7.5-5.2-7.5-9.8V6z"/><path d="m8.6 12 2.4 2.4 4.5-4.6"/></svg>Garantia de 15 dias, com reembolso&nbsp;completo</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8 5.2 13.4h6l-1 7.8 8.4-10.8h-6.1z"/></svg>Acesso imediato após o pagamento, sem assinatura</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.3 10.5V7.8a3.7 3.7 0 0 1 7.4 0v2.7"/></svg>Pagamento gerido pela Hotmart</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5.5" width="18.4" height="13" rx="2.2"/><path d="M2.8 9.8h18.4M6.5 15h4"/></svg>Pagas com cartão ou PayPal</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m3.6 6.8 8.4 6.4 8.4-6.4"/></svg>Assistência em português: supporto@bibbia-in-mappe.com</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V9.2L12 4l8 5.2v11.3M2.8 20.5h18.4"/><path d="M9.5 20.5v-5h5v5"/></svg>Vendedor: GLE DIGITAL LTDA</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Depoimentos: fora até haver compradores reais e autorizados (COPY.md, bloco 8) -->
+
+<!-- 9 · Garantia (v3, pedido 4: mais sólida). O mesmo medo e o mesmo convite; os termos viraram uma lista e entrou quem faz o
+     reembolso (a Hotmart, no mesmo método de pagamento). Os 15 dias são os do cadastro da Hotmart; o direito de livre resolução
+     continua só no rodapé (regras R4). -->
+<section class="sec tint" aria-labelledby="t-garanzia">
+  <div class="wrap">
+    <div class="gar-card">
+      <div class="gar">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Garantia de 15 dias"><circle cx="100" cy="100" r="96" fill="#A42A41"/><circle cx="100" cy="100" r="80" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 6" opacity=".9"/><text x="100" y="104" text-anchor="middle" font-family="Georgia,serif" font-size="66" font-weight="700" fill="#fff">15</text><text x="100" y="134" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="2" fill="#fff">DIAS</text><text x="100" y="157" text-anchor="middle" font-family="Arial,sans-serif" font-size="12.5" font-weight="700" letter-spacing="2" fill="#F3D9A0">GARANTIA</text></svg>
+        <h2 id="t-garanzia">Garantia de 15&nbsp;dias</h2>
+        <div class="gar-body">
+          <p>Tens medo de que acabe no fundo de uma gaveta, como tantas boas intenções? Vê os mapas com calma, imprime alguns, experimenta-os com um livro. Se não forem para ti:</p>
+          <ul class="lista">
+            <li>Reembolso completo, até 15 dias após a compra</li>
+            <li>Sem teres de explicar o motivo</li>
+            <li>Pedes na tua área de compras da Hotmart, ou escreves para supporto@bibbia-in-mappe.com</li>
+          </ul>
+          <p class="gar-nota">Quem te reembolsa é a Hotmart, pelo mesmo método que usaste para pagar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · Perguntas frequentes -->
+<section class="sec faq" aria-labelledby="t-faq">
+  <div class="wrap">
+    <h2 id="t-faq">Perguntas frequentes</h2>
+    <!-- v2 (23/10): 8 perguntas, no máximo do PAGINA-DE-VENDAS.md. «Substitui a Bíblia?» entrou na 1ª, «é complicado?» na da entrega,
+         a tradução na da Bíblia católica e o presente no bloco «A sós, na Missa ou em grupo». A pergunta do upsell saiu: ele é oferecido depois da compra. -->
+    <details><summary>O que é, exatamente?</summary><p>São 73 mapas, um para cada livro da Bíblia católica, do Génesis ao Apocalipse: cada livro numa única página, em quadros. Não são mapas geográficos: aqui «mapa» quer dizer o livro inteiro, visto numa página. E não substituem a Bíblia: dizem-te onde estás e que passagens procurar, mas o texto lê-se na tua Bíblia. Juntamente com os mapas recebes a primeira parte, «A Bíblia de um só olhar», e o bónus do 7.º&nbsp;dia com dois planos de leitura.</p></details>
+    <details><summary>Lê-se no telemóvel? Pode-se imprimir?</summary><p>Sim, as duas coisas. No telemóvel, a página abre-se e amplia-se com dois dedos; para a leres toda de uma vez, é mais prático imprimi-la. Cada mapa cabe numa folha A4.<!-- CONFERIR (teste de impressão em preto e branco): só depois do teste, acrescente aqui: « Também se lê bem a preto e branco.» --></p></details>
+    <details><summary>Como a recebo? É complicado?</summary><p>Não. Logo após o pagamento chega-te um e-mail da Hotmart: carregas no botão, segues as indicações e entras na tua área reservada, onde encontras as quatro partes; ao sétimo dia abre-se o bónus. Se te atrapalhares em algum passo, escreve para supporto@bibbia-in-mappe.com e ajudamos-te passo a passo.</p><p>Paga-se uma única vez, 19,90&nbsp;€ com IVA incluído, com cartão, PayPal ou os outros métodos que vês na página de pagamento; o documento fiscal é emitido pela Hotmart. Sem assinatura e sem envios.</p></details>
+    <details><summary>Serve também para quem está a começar agora?</summary><p>Sim. A primeira parte explica como a Bíblia está organizada e como se lê uma citação, por exemplo «Mt 5,1-12», e tem um glossário de 20 palavras, de «aliança» a «Páscoa». A partir do 7.º&nbsp;dia abrem-se também os dois planos de leitura, que te dizem o que ler todos os dias. Já para quem conhece bem a Bíblia, os mapas põem à vista a estrutura de cada livro: também é prático para preparar um encontro.</p></details>
+    <details><summary>É para a Bíblia católica? Que tradução segue?</summary><p>Sim. Segue o cânone católico dos 73 livros, incluindo os 7 deuterocanónicos (Tobias, Judite, 1 e 2 Macabeus, Sabedoria, Ben Sira e Baruc) e algumas partes de Ester e de Daniel. Os nomes dos livros são os da Bíblia em português; as siglas e a numeração seguem a Bíblia CEI 2008, a tradução oficial usada na Missa em Itália, e os números dos capítulos e versículos são praticamente os mesmos na tua Bíblia. O quadro «Na Missa» segue o calendário do rito romano em Portugal.</p><p>Os versículos não são copiados: cada mapa dá a referência, por exemplo Mc 1,15, para encontrares a passagem na tua Bíblia, e resume-a por palavras nossas. Com outra edição pode mudar, aqui e ali, o número de um versículo. Os mapas procuram ser fiéis ao ensinamento da Igreja e têm como referência o Catecismo da Igreja Católica e a <i>Dei Verbum</i>. A Bíblia em mapas é, no entanto, um instrumento de estudo independente: não é uma publicação oficial da Igreja e nenhuma autoridade eclesiástica a aprovou.</p></details>
+    <details><summary>Posso usá-la com o meu grupo ou na paróquia?</summary><p>Sim. Podes imprimir o mapa para cada participante dos grupos que orientas e projetá-lo durante o encontro. Não podes, no entanto, passar o material a outras pessoas nem publicá-lo na internet: se na paróquia várias pessoas orientam grupos diferentes, cada uma faz a sua própria compra.</p></details>
+    <details><summary>E se não for para mim?</summary><p>Tens 15 dias de garantia: pedes o reembolso completo na tua área de compras da Hotmart ou escreves para supporto@bibbia-in-mappe.com, sem teres de explicar o motivo.</p></details>
+    <details><summary>Quem faz A Bíblia em mapas?</summary><p>É uma marca da GLE DIGITAL LTDA, a empresa que prepara e vende o material: os seus dados completos estão no fim da página. Os mapas foram escritos de raiz, para acompanhar quem lê a Bíblia. Para qualquer dúvida, escreve para supporto@bibbia-in-mappe.com.<!-- CONFERIR (só com a autorização de quem revisou): « Os mapas foram revistos por [NOME], [FUNÇÃO].» --></p></details>
+  </div>
+</section>
+
+<!-- 4 e 5 · Para quem é (v2, 23/10): junta os 3 blocos da v1 (para quem é, quem orienta um grupo e como se usa).
+     O uso em grupo aparece só aqui (e na licença, no FAQ), com o encontro de 45 minutos numa linha.
+     v2 final (revisao/conversao-v2.md, V1 e V5): desceu para depois do FAQ, para quem ainda está em dúvida, e o pacote encosta
+     nos benefícios. Os passos de uso estão na parte 1 do material.
+     O «Não é para ti se…» não desceu: fica no fim do pacote, antes do preço.
+     PT (30/10): «grupo de partilha da Palavra» no lugar do «centro de escuta» italiano, e «aulas de EMRC» (Educação Moral e
+     Religiosa Católica, a disciplina das escolas portuguesas) no lugar de «ensinas religião». -->
+<section class="sec tint" aria-labelledby="t-uso">
+  <div class="wrap wider">
+    <p class="k">Para quem é</p>
+    <h2 id="t-uso">A sós, na Missa ou em grupo</h2>
+    <div class="usi">
+      <div class="uso"><h3>A sós</h3><p>Queres ler a Bíblia, ou voltar a pegar nela? Dez minutos antes de ler um livro novo: vês o seu mapa e, quando abres a Bíblia, já sabes de que fala e quem encontras.</p></div>
+      <div class="uso"><h3>Na Missa</h3><p>Queres saber de onde vêm as leituras do domingo? Para cada uma, abres o mapa do seu livro e vês o que vem antes e depois.</p></div>
+      <div class="uso"><h3>Em grupo</h3><p>Orientas um grupo bíblico ou de partilha da Palavra, dás catequese ou aulas de EMRC? Imprimes o mapa do livro, uma cópia para cada pessoa. Na primeira parte há também o guião de um encontro de 45 minutos, com três perguntas para o diálogo.</p></div>
+    </div>
+    <div class="uso-pi">
+      <figure class="fig"><img src="img/gruppo-mappe-900.webp" width="900" height="900" loading="lazy" decoding="async" alt="Três mapas impressos na mesa de um encontro na paróquia, entre as Bíblias e os copos de papel"></figure>
+      <div>
+        <!-- CONFERIR na compra de teste: se o checkout aceitar o nome e o e-mail de outra pessoa e o acesso chegar a ela, a frase do presente volta com as duas formas (regras R3 e italiano 1.18): «Imprimes os mapas e ofereces-os já prontos, talvez atados com uma fita. Ou então, na página de pagamento, escreves o nome e o e-mail da pessoa a quem os queres oferecer: o acesso chega-lhe logo que pagas, por isso escolhes tu o dia certo para o fazer.» -->
+        <p class="regalo"><b>Procuras um presente para o Natal ou para um Crisma?</b> Imprimes os mapas e ofereces-os já prontos, talvez atados com uma fita.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · Botão final -->
+<section class="sec finale" aria-labelledby="t-finale">
+  <div class="wrap">
+    <h2 id="t-finale">Por qual livro começas?</h2>
+    <p>73 mapas, a primeira parte e, a partir do 7.º&nbsp;dia, os dois planos de leitura · 19,90&nbsp;€ · IVA&nbsp;incluído · pagamento&nbsp;único</p>
+    <div class="cta-wrap"><a class="cta" data-checkout href="index.html#preco">QUERO OS 73 MAPAS</a></div>
+    <!-- v3 (pedido 4): a faixa de confiança, curta, sob o botão final. Os métodos são os mesmos do cartão do preço (a conferência deles está no comentário de lá). -->
+    <ul class="fiducia riga">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8 5.2 13.4h6l-1 7.8 8.4-10.8h-6.1z"/></svg>Acesso imediato</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 19.5 6v5.6c0 4.6-3.1 8.2-7.5 9.8-4.4-1.6-7.5-5.2-7.5-9.8V6z"/><path d="m8.6 12 2.4 2.4 4.5-4.6"/></svg>Garantia de 15 dias</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.3 10.5V7.8a3.7 3.7 0 0 1 7.4 0v2.7"/></svg>Pagamento gerido pela Hotmart</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5.5" width="18.4" height="13" rx="2.2"/><path d="M2.8 9.8h18.4M6.5 15h4"/></svg>Cartão ou PayPal</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m3.6 6.8 8.4 6.4 8.4-6.4"/></svg>Assistência em português</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- 12 · Rodapé legal: os avisos ficam só aqui -->
+<footer>
+  <div class="wrap">
+    <p>A Bíblia em mapas é uma marca da GLE DIGITAL LTDA · Sede legal: Avenida Mafra, 453, Quadra 211, Lote 16, Setor 02, Piçarras, Guaratuba-PR, CEP 83280-000, Brasil · CNPJ (Brasil) 58.857.150/0001-04 · E-mail: supporto@bibbia-in-mappe.com<!-- TODO (Gui): telefone (a informação pré-contratual da lei portuguesa dos contratos à distância pede um contacto telefónico, se houver; regras R1, a confirmar pela frente legal): um número real, nunca só WhatsApp: « · Tel.: +351 …» ou outro número que atenda. Vai também nos rodapés das outras páginas, nos Termos §1 e na privacidade. --></p>
+    <p>Os pagamentos são geridos pela Hotmart B.V. (Países Baixos), que atua como agente comercial em nome do vendedor.</p>
+    <!-- TODO (Gui): representante na UE (art. 27 do GDPR; regras R9), só se for nomeado. Troque os dados e apague só a linha que abre e a que fecha o bloco abaixo (o mesmo vale na privacy). -->
+    <!--
+    <p>Representante na União Europeia (art. 27 do RGPD): [NOME], [ENDEREÇO], [E-MAIL].</p>
+    -->
+    <p>A Bíblia em mapas é um instrumento de estudo independente: não é uma publicação oficial da Igreja e não está ligado a nenhuma instituição eclesiástica. As passagens bíblicas são resumidas por palavras nossas.</p>
+    <p>Produto digital: sem envios. A garantia de 15 dias soma-se aos direitos previstos por lei, incluindo o direito de livre resolução no prazo de 14 dias após a compra (ver «Termos e condições»).</p>
+    <p>Este site não está afiliado à Meta (Facebook e Instagram).</p>
+    <nav aria-label="Informações legais"><a href="termini.html" target="_blank" rel="noopener">Termos e condições</a><a href="privacy.html" target="_blank" rel="noopener">Privacidade</a><a href="privacy.html#cookie" target="_blank" rel="noopener">Cookies</a><a href="recesso.html" target="_blank" rel="noopener">Resolve o contrato aqui</a><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a></nav>
+    <p>© 2026 GLE DIGITAL LTDA. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<!-- Página ampliada do «Vê algumas páginas reais» (e da demonstração do Génesis) -->
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Página ampliada">
+  <div class="lb-bar">
+    <p class="lb-cap" aria-live="polite"></p>
+    <button type="button" class="lb-close">Fechar ✕</button>
+  </div>
+  <div class="lb-box"><img alt="" width="900" height="1273"></div>
+  <div class="lb-foot">
+    <button type="button" class="lb-prev" aria-label="Página anterior">‹</button>
+    <p class="lb-tip">Toca na página para a ampliar e depois desliza com o dedo.</p>
+    <button type="button" class="lb-next" aria-label="Página seguinte">›</button>
+  </div>
+</div>
+
+<!-- Riquadro antes do pagamento (recuperação de vendas, 23/10; recuperacao/FRONT.md). Como na oferta do Igor (feiticododesejo.com):
+     abre nos 2 botões com data-checkout (o do preço e o final); os 3 que só rolam até o preço continuam iguais.
+     - «Nome e cognome»: a Hotmart só pré-preenche o nome com 2 palavras. «Email»: com a sugestão de domínio digitado errado,
+       que segura o 1º envio uma vez só.
+     - O MODO DE INSCRIÇÃO (recuperacao/PLANO.md §10) vem de UM lugar só: site/server/config.ts, signup. As duas versões ficam aqui,
+       entre os marcadores signup:box e signup:all (comentários em linhas próprias), e o _fontes/publica.mjs monta a página do ar
+       só com a do modo (e para com erro se a página e o servidor discordarem). Esta página-fonte, com as duas, não abre o
+       riquadro: os botões vão direto ao checkout comum. Para conferir no navegador, monte uma pasta: node pagina/_fontes/publica.mjs <pasta>.
+       - 'all' (Igor, 23/10, 22h40, para os testes; como no feitiço): sem caixa. Quem preenche entra nos e-mails, e a linha
+         embaixo do botão diz isso com todas as letras. Ela vai para o servidor como foi mostrada (aviso), com a versão do
+         data-v (avv-2): mudou o texto, mude o data-v e registre o texto novo, igual, em config.avvisi do site/server/config.ts
+         (o servidor só dá a base avviso ao texto registrado; o publica.mjs confere). Nunca fala da metà prezzo.
+       - 'box' (o desenho de 23/10): a caixa das ofertas fica DESMARCADA e decide. Só quem marca recebe a sequência e a metà
+         prezzo; sem ela, um único lembrete neutro (legítimo interesse). O texto da caixa vai como foi mostrado, com o data-v
+         (pop-1): mudou o texto, mude o data-v e registre o texto novo em config.caselle do site/server/config.ts.
+       - Nos dois: nunca uma caixa de enfeite e nunca «continuando accetti» (o publica.mjs barra).
+     - O envio guarda o lead (POST /api/lead) e abre o checkout com name= e email=. Se o envio falhar, vai ao checkout do mesmo
+       jeito; se o script quebrar, o botão segue o próprio link (o checkout comum).
+     - Sem urgência, contador nem «sicuro» (o publica.mjs confere esta parte também). -->
+<div class="pop" id="pop" hidden>
+  <div class="pop-box" role="dialog" aria-modal="true" aria-labelledby="pop-t" aria-describedby="pop-s" tabindex="-1">
+    <button type="button" class="pop-x" aria-label="Fechar">✕</button>
+    <h2 class="pop-t" id="pop-t">Estás quase lá</h2>
+    <p class="pop-s" id="pop-s">Escreve o nome e o e-mail: já os encontras preenchidos na página de pagamento.</p>
+    <form id="pop-form" action="index.html#" novalidate>
+      <div class="pop-f" id="pop-fn">
+        <label for="pop-nome">Nome e apelido</label>
+        <input type="text" id="pop-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" enterkeyhint="next" placeholder="Ex. Maria Silva" aria-describedby="pop-en">
+        <span class="pop-e" id="pop-en" aria-live="polite"></span>
+      </div>
+      <div class="pop-f" id="pop-fe">
+        <label for="pop-email">E-mail</label>
+        <input type="email" id="pop-email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="go" placeholder="Ex. maria.silva@gmail.com" aria-describedby="pop-h pop-sug pop-ee">
+        <span class="pop-h" id="pop-h">É aqui que te chega o acesso aos mapas.</span>
+        <span class="pop-sug" id="pop-sug" hidden aria-live="polite"></span>
+        <span class="pop-e" id="pop-ee" aria-live="polite"></span>
+      </div>
+      <!-- signup:box -->
+      <label class="pop-ck" data-signup="box"><input type="checkbox" id="pop-ok" name="offerte"><span id="pop-ok-t" data-v="pop-1">Sim, quero receber por e-mail conselhos de leitura e as ofertas de A Bíblia em mapas. Posso cancelar quando quiser.</span></label>
+      <!-- /signup:box -->
+      <button type="submit" class="cta pop-go" id="pop-go">IR PARA O PAGAMENTO</button>
+      <p class="pop-n">19,90&nbsp;€ · IVA incluído · pagamento único</p>
+      <!-- signup:box -->
+      <p class="pop-p" data-signup="box">Usamos o nome e o e-mail para preencher a página de pagamento da Hotmart e, se o pedido ficar a meio, para te recordar uma única vez. Podes opor-te quando quiseres. Titular: GLE DIGITAL LTDA · <a href="privacy.html#email" target="_blank" rel="noopener">Privacidade</a></p>
+      <!-- /signup:box -->
+      <!-- signup:all -->
+      <p class="pop-p pop-avv" id="pop-avv" data-signup="all" data-v="avv-2">Com o nome e o e-mail preenchemos por ti a página de pagamento da Hotmart e, se o pedido ficar a meio, recordamos-te e enviamos-te por e-mail conselhos de leitura e as nossas ofertas. Podes opor-te quando quiseres, gratuitamente, com o link no fim de cada e-mail. Titular: GLE DIGITAL LTDA · <a href="privacy.html#email" target="_blank" rel="noopener">Privacidade</a></p>
+      <!-- /signup:all -->
+    </form>
+  </div>
+</div>
+
+<script>
+// Galeria no livro do anúncio. Lê o código no utm_content (o nome do anúncio, ex.: «BIM-C02-messa-pt|1203…») ou
+// ?pagina=dt, e põe essa página em 1º em «Vê algumas páginas reais». Sem parâmetro, nada muda. Não guarda nada no navegador.
+// Roda antes do script do carrossel, que lê a ordem dos cartões. Livro novo: exporte a página (gera-img.mjs) e acrescente aqui.
+(function () {
+  // Os anúncios de Portugal (criativos/roteiros-pt): BIM-A07-parete73-pt (a página de Tobias), BIM-C02-messa-pt (Isaías);
+  // os outros códigos são de anúncios italianos e ficam para quando houver versão portuguesa.
+  var PER_ANNUNCIO = { A07: 'tb', B01: 'gio', B06: 'dt', B08: 'sir', C02: 'is', C04: 'citazione', C05: 'lv' };
+  // Lote 2: o nome do anúncio é «A2-zoomout-t02-pt» (família + número + tema + texto + -pt), sem o «BIM-» do lote 1. Só os
+  // livros que têm cartão na galeria: o B4 (1 Coríntios) e o A5 (a parede) ficam de fora e a galeria abre como sempre.
+  var PER_LOTE2 = { A1: 'tb', A2: 'gio', A3: 'sal', A4: 'gen', B3: 'is', B5: 'is' };
+  var EXTRA = {
+    dt: ['img/pagina-dt-900.webp', 'Deuteronómio · 34 capítulos'],
+    sir: ['img/pagina-sir-900.webp', 'Ben Sira · 51 capítulos'],
+    lv: ['img/pagina-lv-900.webp', 'Levítico · 27 capítulos'],
+    is: ['img/pagina-is-900.webp', 'Isaías · 66 capítulos'],
+    citazione: ['img/pagina-citazione-900.webp', 'Como se lê uma citação']
+  };
+  var GIA = { gio: 'Jonas', gen: 'Génesis', sal: 'Salmos', mc: 'Marcos', tb: 'Tobias' };
+  try {
+    var q = new URLSearchParams(location.search);
+    var id = (q.get('pagina') || '').toLowerCase();
+    var m = /BIM-([ABC]\d{2})/i.exec(q.get('utm_content') || '');
+    if (!id && m) id = PER_ANNUNCIO[m[1].toUpperCase()] || '';
+    var m2 = /^([AB][1-5])-/i.exec(q.get('utm_content') || '');
+    if (!id && m2) id = PER_LOTE2[m2[1].toUpperCase()] || '';
+    var car = document.getElementById('carosello');
+    if (!id || !car) return;
+    var first = car.querySelector('.pg'), card = null, i, all = car.querySelectorAll('.pg');
+    if (GIA[id]) {
+      for (i = 0; i < all.length; i++) if (all[i].getAttribute('data-cap').indexOf(GIA[id]) === 0) card = all[i];
+    } else if (EXTRA[id]) {
+      card = first.cloneNode(true);
+      var h = card.querySelector('.hint'); if (h) h.parentNode.removeChild(h);
+      var img = card.querySelector('img'), cap = EXTRA[id][1];
+      img.src = EXTRA[id][0]; img.alt = 'Página real: ' + cap; img.removeAttribute('loading');
+      card.setAttribute('data-cap', cap);
+      card.querySelector('button').setAttribute('aria-label', 'Amplia a página: ' + cap);
+      card.querySelector('figcaption').firstChild.nodeValue = cap;
+    }
+    if (!card || card === first) return;
+    var hint = first.querySelector('.hint');
+    car.insertBefore(card, first);
+    if (hint) card.querySelector('figcaption').appendChild(hint);
+  } catch (e) { /* a galeria fica como está */ }
+})();
+</script>
+<script>
+// Botões do checkout e o riquadro antes do pagamento (recuperacao/FRONT.md).
+// - O link vem da constante CHECKOUT_URL (topo da página) e leva junto os parâmetros da visita, como antes. A Utmify, quando
+//   ligada, decora esse link depois do load (utm_*, xcod, sck): o envio lê o href do botão na hora.
+// - O toque abre o riquadro. Se ele não abrir (falta o HTML, o script quebrou), o botão segue o próprio link: o checkout comum.
+// - O modo de inscrição (site/server/config.ts signup; recuperacao/PLANO.md §10) é o bloco que o publica.mjs deixou na página:
+//   a caixa das ofertas (#pop-ok, 'box') ou o aviso embaixo do botão (#pop-avv, 'all'). Os dois juntos (a página-fonte, que
+//   não passou pelo publica.mjs) ou nenhum: o riquadro não abre e os botões seguem o checkout comum. Assim nunca aparece uma
+//   caixa que não decide, e nunca sai um lead com o texto de outro modo.
+// - O envio: confere nome e cognome (2 palavras) e email (com a sugestão de domínio, que segura o 1º envio uma vez), guarda o
+//   lead nesta aba (sessionStorage bm-lead-v1: id, email, nome, optin; também em memória, para navegador sem storage) e manda
+//   POST /api/lead por sendBeacon (text/plain JSON; a resposta não é lida):
+//   'box' { id, email, nome, optin, consent: o texto da caixa, só marcada, v: pop-N, u }
+//   'all' { id, email, nome, optin: false, aviso: a linha embaixo do botão como foi mostrada, v: avv-N, u }
+//   O mesmo email de novo nesta aba não cria lead novo: marcar a caixa depois ('box') manda POST /api/lead/optin, e trocar
+//   o nome manda POST /api/lead/nome. Depois abre o checkout com name= e email= no fim, na mesma aba: o endereço nunca fica
+//   num href da página, onde outros scripts leem.
+// - Navegador automático (navigator.webdriver: as nossas conferências, robôs de revisão de anúncio) não manda nada, a não ser
+//   com localStorage bm-lead-force = '1'. O pré-preenchimento funciona sempre.
+// - Se o envio falhar, o checkout abre do mesmo jeito (os dados vão no link, não dependem do servidor). Se este script quebrar
+//   no envio, abre o checkout comum.
+(function () {
+  var url = typeof CHECKOUT_URL === 'string' && /^https:\/\/pay\.hotmart\.com\//.test(CHECKOUT_URL) && CHECKOUT_URL.indexOf('CODICE') < 0 ? CHECKOUT_URL : '';
+  if (!url) { if (window.console) console.warn('TODO: CHECKOUT_URL ainda sem o código da Hotmart'); return; }
+
+  var LEAD = '/api/lead', CHAVE = 'bm-lead-v1';
+  var SEP = 'hQwK21wXxR', XCOD = ['utm_source', 'utm_campaign', 'utm_medium', 'utm_content', 'utm_term']; // o formato da Utmify para a Hotmart
+  var ov = document.getElementById('pop');
+  var box = ov && ov.querySelector('.pop-box'), form = document.getElementById('pop-form');
+  var nomeIn = document.getElementById('pop-nome'), emailIn = document.getElementById('pop-email'), okIn = document.getElementById('pop-ok');
+  var okTesto = document.getElementById('pop-ok-t'), avviso = document.getElementById('pop-avv');
+  var go = document.getElementById('pop-go'), sug = document.getElementById('pop-sug');
+  var modo = okIn && okTesto && !avviso ? 'box' : avviso && !okIn && !okTesto ? 'all' : '';
+  if (ov && !modo && window.console) console.warn('Riquadro: página sem o modo de inscrição (monte com o publica.mjs). Os botões vão direto ao checkout.');
+  var pronto = Boolean(ov && box && form && nomeIn && emailIn && go && sug && modo);
+  if (pronto && modo === 'all') go.setAttribute('aria-describedby', 'pop-avv'); // quem usa leitor de tela ouve o aviso no botão
+  var BOTAO = go ? go.textContent : '', ATTESA = 'UM MOMENTO…';
+  var aberto = false, saindo = false, opener = null, segurado = '', memoria = null, timer = 0, apertoEm = 0;
+
+  // ---- email: as mesmas regras do Piano UGC (funnel-ugc/src/lib/email.ts), em ES5
+  var DOMINI = ['gmail.com', 'libero.it', 'hotmail.it', 'yahoo.it', 'outlook.it', 'icloud.com', 'virgilio.it', 'alice.it', 'tiscali.it'];
+  var ALVOS = DOMINI.concat(['hotmail.com', 'yahoo.com', 'outlook.com', 'live.it', 'live.com']);
+  var NOTI = ALVOS.concat(['me.com', 'mac.com', 'msn.com', 'googlemail.com', 'tim.it', 'tin.it', 'inwind.it', 'iol.it', 'blu.it', 'email.it',
+    'fastwebnet.it', 'aruba.it', 'pec.it', 'legalmail.it', 'mail.com', 'aol.com', 'gmx.com', 'gmx.it', 'proton.me', 'protonmail.com',
+    'hotmail.fr', 'hotmail.es', 'hotmail.de', 'yahoo.fr', 'yahoo.es', 'yahoo.de', 'hotmail.co.uk', 'yahoo.co.uk']);
+  var TROCA = { 'gmail.it': 'gmail.com', 'icloud.it': 'icloud.com', 'libero.com': 'libero.it', 'virgilio.com': 'virgilio.it', 'alice.com': 'alice.it',
+    'tiscali.com': 'tiscali.it', gmail: 'gmail.com', libero: 'libero.it', icloud: 'icloud.com', virgilio: 'virgilio.it', alice: 'alice.it', tiscali: 'tiscali.it' };
+  var FIM = { con: 'com', cpm: 'com', vom: 'com', xom: 'com', comm: 'com', ocm: 'com', cmo: 'com', coom: 'com', cm: 'com', om: 'com',
+    itt: 'it', iy: 'it', ir: 'it', ut: 'it', ot: 'it', jt: 'it' };
+  var EMAIL = /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9](?:[a-z0-9-]{0,57}[a-z0-9])?)$/;
+  function emailOk(e) {
+    var at = e.lastIndexOf('@');
+    if (!(e.length <= 254 && at > 0 && at <= 64 && EMAIL.test(e))) return false;
+    var dom = e.slice(at + 1);
+    if (dom !== 'gmail.com' && dom !== 'googlemail.com') return true;
+    var user = e.slice(0, at).split('+')[0], lettere = user.replace(/\./g, '').length; // um endereço Gmail tem de 6 a 30 letras
+    return /^[a-z0-9]+(?:\.[a-z0-9]+)*$/.test(user) && lettere >= 6 && lettere <= 30;
+  }
+  function distanza(a, b) { // com a troca de 2 letras vizinhas contando 1 («gmial» → «gmail»)
+    var d = [], i, j, v;
+    for (i = 0; i <= a.length; i++) { d.push([i]); for (j = 1; j <= b.length; j++) d[i].push(i ? 0 : j); }
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+      v = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, d[i - 2][j - 2] + 1);
+      d[i][j] = v;
+    }
+    return d[a.length][b.length];
+  }
+  function finale(dom) { return dom.slice(dom.lastIndexOf('.') + 1); }
+  function correggi(dom) {
+    if (NOTI.indexOf(dom) >= 0) return dom;
+    if (TROCA[dom]) return TROCA[dom];
+    var best = '', bestD = 99, i, k;
+    for (i = 0; i < ALVOS.length; i++) { k = distanza(dom, ALVOS[i]); if (k < bestD) { best = ALVOS[i]; bestD = k; } }
+    if (bestD === 1 || (bestD === 2 && dom.length >= 9 && finale(dom) === finale(best))) return best;
+    var dot = dom.lastIndexOf('.'), tld = FIM[finale(dom)];
+    return dot > 0 && tld ? dom.slice(0, dot) + '.' + tld : dom;
+  }
+  /** O endereço que ela quis escrever, ou ''. Também conserta «@@», vírgula e ponto dobrado no domínio. */
+  function suggerisci(e) {
+    var una = e.replace(/@{2,}/g, '@'), at = una.indexOf('@');
+    if (at <= 0 || una.indexOf('@', at + 1) !== -1) return '';
+    var dom = una.slice(at + 1).replace(/,/g, '.').replace(/\.{2,}/g, '.').replace(/^\.+|\.+$/g, '');
+    if (!dom) return '';
+    var giusto = correggi(dom);
+    giusto = correggi(giusto); // 2 passos: «gmial.con» → «gmial.com» → «gmail.com», numa sugestão só
+    var fixo = una.slice(0, at) + '@' + giusto;
+    return fixo !== e && emailOk(fixo) ? fixo : '';
+  }
+  function pulito(s, max) { return String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max); }
+  /** '' quando está bom; senão, o erro a mostrar. A Hotmart pede nome e sobrenome: 2 palavras, cada uma com uma letra. */
+  function erroNome(s) {
+    if (!s) return 'Escreve o nome e o sobrenome.';
+    if (/[0-9@<>"\\]/.test(s)) return 'Escreve o nome e o sobrenome, sem números nem símbolos.'; // as regras do normNome do servidor
+    var parti = s.split(' '), i;
+    for (i = 0; i < parti.length; i++) if (!/[A-Za-zÀ-ÖØ-öø-ɏ]/.test(parti[i])) return 'Escreve o nome e o sobrenome.';
+    return parti.length >= 2 ? '' : 'Acrescenta também o sobrenome: a página de pagamento pede os dois.';
+  }
+
+  // ---- o lead desta aba
+  function leggi() {
+    var l = null;
+    try { l = JSON.parse(sessionStorage.getItem(CHAVE) || 'null'); } catch (e) { l = null; }
+    if (!l) l = memoria;
+    return l && /^[0-9a-f]{24}$/.test(l.id) && typeof l.email === 'string' ? l : null;
+  }
+  function salva(l) { memoria = l; try { sessionStorage.setItem(CHAVE, JSON.stringify(l)); } catch (e) { /* fica em memória */ } }
+  function nuovoId() {
+    var b = new Uint8Array(12), s = '', i;
+    try { crypto.getRandomValues(b); } catch (e) { for (i = 0; i < 12; i++) b[i] = Math.floor(Math.random() * 256); }
+    for (i = 0; i < 12; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+    return s;
+  }
+  function invia() {
+    try { if (localStorage.getItem('bm-lead-force') === '1') return true; } catch (e) { /* storage bloqueado */ }
+    return !navigator.webdriver;
+  }
+  function beacon(u, corpo) {
+    try { if (navigator.sendBeacon && navigator.sendBeacon(u, corpo)) return; } catch (e) { /* tenta o fetch */ }
+    try { fetch(u, { method: 'POST', body: corpo, keepalive: true, credentials: 'omit' }).catch(function () {}); } catch (e) { /* segue sem */ }
+  }
+  /** Os parâmetros do anúncio (os mesmos campos do Piano UGC), só para saber de onde veio o lead. `pg` = qual página da venda
+   *  ele viu no teste A/B/C (o servidor põe data-pg="b" ou "c" no <html> da B e da C; sem o atributo é a A). Nada fica no navegador. */
+  function utm() {
+    var q = new URLSearchParams(location.search), g = function (k, m) { return (q.get(k) || '').slice(0, m); };
+    return { src: g('utm_source', 60), camp: g('utm_campaign', 160), adset: g('utm_medium', 160), ad: g('utm_content', 160), place: g('utm_term', 60),
+      pg: (function (v) { return v === 'b' || v === 'c' ? v : 'a'; })(document.documentElement.getAttribute('data-pg')),
+      fb: q.get('fbclid') ? 1 : 0, f: /^[abc]$/.test(q.get('pg') || '') ? 1 : 0 };
+  }
+  /** O texto como ela o vê na tela (o textContent, com os espaços juntados): o publica.mjs calcula o hash do mesmo jeito. */
+  function mostrato(el) { return pulito(el.textContent, 1000); }
+  function registra(nome, email, optin) {
+    var prev = leggi(), fonte = modo === 'all' ? avviso : okTesto, v = fonte.getAttribute('data-v') || '';
+    if (prev && prev.email === email) {
+      if (prev.sent && invia()) {
+        if (modo === 'box' && optin && !prev.optin) beacon(LEAD + '/optin', JSON.stringify({ id: prev.id, text: mostrato(okTesto), v: v }));
+        if (nome !== prev.nome) beacon(LEAD + '/nome', JSON.stringify({ id: prev.id, nome: nome }));
+      }
+      prev.optin = prev.optin || optin;
+      prev.nome = nome;
+      salva(prev);
+      return;
+    }
+    var l = { id: nuovoId(), email: email, nome: nome, optin: optin, sent: false };
+    if (invia()) {
+      l.sent = true;
+      beacon(LEAD, JSON.stringify(modo === 'all'
+        ? { id: l.id, email: email, nome: nome, optin: false, aviso: mostrato(avviso), v: v, u: utm() }
+        : { id: l.id, email: email, nome: nome, optin: optin, consent: optin ? mostrato(okTesto) : '', v: v, u: utm() }));
+    }
+    salva(l);
+  }
+
+  // ---- o link do checkout, montado só na hora de sair
+  function destino(href, nome, email) {
+    var u = new URL(href), visita = new URLSearchParams(location.search);
+    visita.forEach(function (v, k) { if (k !== 'name' && k !== 'email' && !u.searchParams.has(k)) u.searchParams.set(k, v); });
+    if (!u.searchParams.get('xcod')) { // sem a Utmify (bloqueada, fora do ar, ainda desligada): xcod e sck no formato dela
+      var p = [], i;
+      for (i = 0; i < XCOD.length; i++) p.push(u.searchParams.get(XCOD[i]) || '');
+      if (p[0]) { u.searchParams.set('xcod', p.join(SEP)); u.searchParams.set('sck', p.join(SEP)); }
+    }
+    if (nome) u.searchParams.set('name', nome); // URLSearchParams troca o espaço por «+» e o «+» do email por %2B, como a Hotmart lê
+    if (email) u.searchParams.set('email', email);
+    return u.toString();
+  }
+
+  // ---- o riquadro
+  function marca(campo, msg) {
+    var f = document.getElementById(campo === 'nome' ? 'pop-fn' : 'pop-fe'), el = document.getElementById(campo === 'nome' ? 'pop-en' : 'pop-ee');
+    var input = campo === 'nome' ? nomeIn : emailIn;
+    f.className = msg ? 'pop-f bad' : 'pop-f';
+    el.textContent = msg || '';
+    if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  }
+  var sugAtual = '';
+  function mostraSug(s) {
+    if (s && s === sugAtual && !sug.hidden) return; // já está na tela: não refaz (o toque na sugestão continua valendo)
+    sugAtual = s || '';
+    sug.textContent = '';
+    if (!s) { sug.hidden = true; return; }
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s;
+    // o mousedown não tira o foco do campo: sem o blur, a sugestão não é refeita no meio do toque
+    b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    b.addEventListener('click', function () { emailIn.value = s; sug.hidden = true; sugAtual = ''; marca('email', ''); emailIn.focus(); });
+    sug.appendChild(document.createTextNode('Talvez quisesses escrever '));
+    sug.appendChild(b);
+    sug.appendChild(document.createTextNode('? Toca no endereço para o corrigir, ou prime de novo o botão.'));
+    sug.hidden = false;
+  }
+  function fuori(on) { // o resto da página fica inerte enquanto o riquadro está aberto
+    var k = document.body.children, i;
+    for (i = 0; i < k.length; i++) if (k[i] !== ov && k[i].tagName !== 'SCRIPT') { if (on) k[i].setAttribute('inert', ''); else k[i].removeAttribute('inert'); }
+  }
+  // Quem abre o riquadro (Gui, 26/10: abertos x enviados mostra se o popup perde gente): POST /api/lead/aperto uma vez por
+  // aba, só com os parâmetros do anúncio (nada de id, email ou nome). Mesmas regras do envio: robô não manda.
+  var contado = false;
+  function contaApertura() {
+    try { if (sessionStorage.getItem('bm-pop-aperto') === '1') return; sessionStorage.setItem('bm-pop-aperto', '1'); } catch (e) { if (contado) return; }
+    contado = true;
+    if (invia()) beacon(LEAD + '/aperto', JSON.stringify({ u: utm() }));
+  }
+  function apri(a) {
+    if (!pronto) return false;
+    opener = a;
+    if (!aberto) {
+      var l = leggi();
+      if (l && !nomeIn.value && !emailIn.value) { nomeIn.value = l.nome || ''; emailIn.value = l.email; }
+      aberto = true;
+      apertoEm = Date.now();
+      contaApertura();
+      ov.hidden = false;
+      document.documentElement.classList.add('pop-on');
+      fuori(true);
+      // o «voltar» do celular fecha o riquadro, em vez de sair do site (como a página ampliada)
+      try { history.pushState({ pop: 1 }, ''); } catch (e) { /* navegador antigo */ }
+      requestAnimationFrame(function () { ov.classList.add('pop-in'); });
+    }
+    var fino = false;
+    try { fino = window.matchMedia('(pointer: fine)').matches; } catch (e) { /* toque */ }
+    // no celular o foco vai para o riquadro (sem abrir o teclado em cima dos campos); no computador, para o 1º campo vazio
+    setTimeout(function () {
+      var alvo = !fino ? box : !nomeIn.value ? nomeIn : !emailIn.value ? emailIn : go;
+      try { alvo.focus({ preventScroll: true }); } catch (e) { alvo.focus(); }
+    }, 60);
+    return true;
+  }
+  function chiudi(daStoria) {
+    if (!aberto || saindo) return;
+    aberto = false;
+    ov.classList.remove('pop-in');
+    ov.hidden = true;
+    document.documentElement.classList.remove('pop-on');
+    fuori(false);
+    if (opener) { try { opener.focus({ preventScroll: true }); } catch (e) { opener.focus(); } }
+    if (daStoria !== true && history.state && history.state.pop) { try { history.back(); } catch (e) { /* fica como está */ } }
+  }
+  function pronto2() { saindo = false; go.disabled = false; go.removeAttribute('aria-busy'); go.textContent = BOTAO; }
+
+  if (pronto) {
+    ov.querySelector('.pop-x').addEventListener('click', function () { chiudi(); });
+    // o fundo escuro fecha, menos no primeiro meio segundo: o 2º toque de um toque duplo no botão não fecha o que acabou de abrir
+    ov.addEventListener('click', function (e) { if (e.target === ov && Date.now() - apertoEm > 500) chiudi(); });
+    window.addEventListener('popstate', function () { chiudi(true); });
+    document.addEventListener('keydown', function (e) {
+      if (!aberto) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); chiudi(); return; }
+      if (e.key !== 'Tab') return;
+      var f = box.querySelectorAll('button, input, a[href]'), lista = [], i;
+      for (i = 0; i < f.length; i++) if (!f[i].disabled && f[i].offsetParent !== null) lista.push(f[i]);
+      if (!lista.length) return;
+      var a = document.activeElement;
+      if (e.shiftKey && (a === lista[0] || a === box)) { e.preventDefault(); lista[lista.length - 1].focus(); }
+      else if (!e.shiftKey && a === lista[lista.length - 1]) { e.preventDefault(); lista[0].focus(); }
+    });
+    nomeIn.addEventListener('input', function () { if (document.getElementById('pop-fn').className !== 'pop-f') marca('nome', ''); });
+    // o «avanti» do teclado no nome vai para o email, em vez de enviar o formulário pela metade
+    nomeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); emailIn.focus(); } });
+    emailIn.addEventListener('input', function () { sug.hidden = true; if (document.getElementById('pop-fe').className !== 'pop-f') marca('email', ''); });
+    // A sugestão só aparece no envio, nunca no blur: no blur ela empurraria o botão para baixo no meio do toque, e o toque
+    // em «VAI AL PAGAMENTO» se perderia (medido no Playwright em 23/10).
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (saindo) return;
+      var nome = pulito(nomeIn.value, 80), email = emailIn.value.trim().toLowerCase(), optin = modo === 'box' && okIn.checked === true;
+      var eN = erroNome(nome), eE = email ? (emailOk(email) ? '' : 'Verifica o e-mail: parece que falta alguma coisa.') : 'Escreve o teu e-mail.';
+      marca('nome', eN);
+      marca('email', eE);
+      var s = email ? suggerisci(email) : '';
+      if (eN) { nomeIn.focus(); return; }
+      if (eE) { mostraSug(s); emailIn.focus(); return; }
+      if (s && segurado !== email) { segurado = email; mostraSug(s); emailIn.focus(); return; } // uma vez só por endereço
+      sug.hidden = true;
+      nomeIn.value = nome;
+      saindo = true;
+      go.disabled = true;
+      go.setAttribute('aria-busy', 'true');
+      go.textContent = ATTESA;
+      var href = opener && opener.href ? opener.href : url;
+      try {
+        registra(nome, email, optin);
+        var dest = destino(href, nome, email);
+        setTimeout(function () { location.assign(dest); }, 150); // o tempo do beacon sair
+      } catch (e) {
+        location.assign(href); // o checkout comum
+      }
+      // se não saiu (bloqueado, sem rede), o botão volta a funcionar
+      clearTimeout(timer);
+      timer = setTimeout(pronto2, 8000);
+    });
+    // de volta do checkout pelo «voltar» (bfcache): o riquadro continua aberto, com o botão pronto de novo
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { clearTimeout(timer); pronto2(); } });
+  }
+
+  var links = document.querySelectorAll('a[data-checkout]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].href = url;
+    links[i].addEventListener('click', function (e) {
+      try {
+        var visita = new URLSearchParams(location.search);
+        var dest = new URL(this.href);
+        visita.forEach(function (v, k) { if (k !== 'name' && k !== 'email' && !dest.searchParams.has(k)) dest.searchParams.set(k, v); });
+        this.href = dest.toString();
+      } catch (err) { /* o link fica como está */ }
+      var abriu = false;
+      try { abriu = apri(this); } catch (err) { abriu = false; }
+      if (abriu) e.preventDefault(); // senão o toque segue o link: o checkout comum
+    });
+  }
+})();
+
+// Carrossel (setas no computador) e página ampliada, sem bibliotecas e sem guardar nada no navegador.
+(function () {
+  var car = document.getElementById('carosello');
+  var lb = document.getElementById('lb');
+  if (!car || !lb) return;
+  var cards = car.querySelectorAll('.pg');
+  var img = lb.querySelector('.lb-box img'), box = lb.querySelector('.lb-box'), cap = lb.querySelector('.lb-cap'), tip = lb.querySelector('.lb-tip');
+  var cur = 0, opener = null;
+  var TIP = ['Toca na página para a ampliar e depois desliza com o dedo.', 'Toca de novo para a veres inteira.'];
+  function step(dir) {
+    var w = cards[0].getBoundingClientRect().width + 14;
+    car.scrollBy({ left: dir * w, behavior: 'smooth' });
+  }
+  var p = document.querySelector('.car-prev'), n = document.querySelector('.car-next');
+  if (p) p.addEventListener('click', function () { step(-1); });
+  if (n) n.addEventListener('click', function () { step(1); });
+  function zoom(on) { lb.classList.toggle('big', on); tip.textContent = TIP[on ? 1 : 0]; }
+  function show(i) {
+    cur = (i + cards.length) % cards.length;
+    var src = cards[cur].querySelector('img');
+    zoom(false);
+    img.src = src.currentSrc || src.src;
+    img.alt = src.alt;
+    cap.textContent = (cur + 1) + ' de ' + cards.length + ' · ' + cards[cur].getAttribute('data-cap');
+    box.scrollTop = 0; box.scrollLeft = 0;
+  }
+  function open(i, from) {
+    opener = from; show(i);
+    lb.hidden = false;
+    document.documentElement.classList.add('lb-on');
+    // o «voltar» do celular fecha a página ampliada, em vez de sair do site
+    try { history.pushState({ lb: 1 }, ''); } catch (e) { /* navegador antigo */ }
+    lb.querySelector('.lb-close').focus();
+  }
+  function close(daStoria) {
+    if (lb.hidden) return;
+    lb.hidden = true;
+    document.documentElement.classList.remove('lb-on');
+    if (opener) opener.focus();
+    if (daStoria !== true && history.state && history.state.lb) { try { history.back(); } catch (e) { /* fica como está */ } }
+  }
+  window.addEventListener('popstate', function () { close(true); });
+  for (var i = 0; i < cards.length; i++) {
+    (function (k) { cards[k].querySelector('button').addEventListener('click', function () { open(k, this); }); })(i);
+  }
+  // a demonstração (v3): tocar no mapa do Génesis abre a mesma página ampliada do carrossel, onde quer que ela esteja na fila
+  // (procura pela imagem, que não muda com a tradução da legenda)
+  var demo = document.querySelector('.demo-apri');
+  if (demo) demo.addEventListener('click', function () {
+    for (var j = 0; j < cards.length; j++) if (/pagina-2-genesi-900\.webp$/.test(cards[j].querySelector('img').getAttribute('src'))) { open(j, this); return; }
+  });
+  lb.querySelector('.lb-close').addEventListener('click', close);
+  lb.querySelector('.lb-prev').addEventListener('click', function () { show(cur - 1); });
+  lb.querySelector('.lb-next').addEventListener('click', function () { show(cur + 1); });
+  img.addEventListener('click', function (e) {
+    var r = img.getBoundingClientRect();
+    var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    var on = !lb.classList.contains('big');
+    zoom(on);
+    if (on) {
+      var r2 = img.getBoundingClientRect();
+      box.scrollLeft = fx * r2.width - box.clientWidth / 2;
+      box.scrollTop = fy * r2.height - box.clientHeight / 2;
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>
